@@ -1,0 +1,88 @@
+# Example: scheduled regression suite for YOUR app (copy to .github/workflows/ in your private QA repo).
+# Runs proven cases + canaries, validates evidence, grades with a separate Verifier job, alerts on P1 only.
+name: oe-scheduled-suite
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"         # 06:00 UTC on weekdays
+  workflow_dispatch: {}
+
+concurrency: { group: oe-suite, cancel-in-progress: false }   # one browser-driving run at a time
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    environment: qa-production     # holds secrets; add required reviewers if you want a human gate
+    outputs:
+      run_id: ${{ steps.scaffold.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: your-org/oe-testing-framework, path: oe }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r oe/tools/requirements.txt && python -m playwright install --with-deps chromium
+      - id: scaffold
+        run: |
+          RUN_ID=$(python oe/tools/new_run.py --root runs --config oe.config.yaml --type S \
+                   --cases "$(python scripts/proven_cases.py)" | head -1)
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - name: Execute suite (your Tester agent or scripted checks)
+        env:
+          YOURAPP_CUSTOMER_TEST_PASSWORD: ${{ secrets.YOURAPP_CUSTOMER_TEST_PASSWORD }}
+          YOURAPP_API_KEY: ${{ secrets.YOURAPP_API_KEY }}
+        run: |
+          # Scheduled suites must not include OTP or send-approval steps (no human online).
+          # Cases with human_touchpoints are excluded by scripts/proven_cases.py.
+          python scripts/run_suite.py --run runs/${{ steps.scaffold.outputs.run_id }}
+      - run: python oe/tools/validate.py runs/${{ steps.scaffold.outputs.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evid-${{ steps.scaffold.outputs.run_id }}
+          path: runs/${{ steps.scaffold.outputs.run_id }}/EVID      # EVID only: the Verifier job never gets TESTER/
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tester-${{ steps.scaffold.outputs.run_id }}
+          path: runs/${{ steps.scaffold.outputs.run_id }}/TESTER
+          retention-days: 30
+
+  verifier:
+    needs: tester
+    runs-on: ubuntu-latest         # separate job = separate machine and context
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "cases\noe.config.yaml" }
+      - uses: actions/checkout@v4
+        with: { repository: your-org/oe-testing-framework, path: oe }
+      - uses: actions/download-artifact@v4
+        with: { name: "evid-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/EVID" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r oe/tools/requirements.txt
+      - run: python oe/tools/validate.py runs/${{ needs.tester.outputs.run_id }}/EVID
+      - name: Blind grading (Verifier agent; different model/provider recommended)
+        env: { VERIFIER_API_KEY: "${{ secrets.VERIFIER_API_KEY }}" }
+        run: python scripts/verify.py --run runs/${{ needs.tester.outputs.run_id }} --cases cases
+      - uses: actions/upload-artifact@v4
+        with: { name: "verifier-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/VERIFIER" }
+
+  compare-and-alert:
+    needs: [tester, verifier]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: your-org/oe-testing-framework, path: oe }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "*-${{ needs.tester.outputs.run_id }}", path: dl }
+      - run: |
+          R=runs/${{ needs.tester.outputs.run_id }}; mkdir -p $R
+          cp -r dl/evid-*/. $R/EVID/ 2>/dev/null || mkdir -p $R/EVID
+          mkdir -p $R/TESTER $R/VERIFIER && cp -r dl/tester-*/. $R/TESTER/ && cp -r dl/verifier-*/. $R/VERIFIER/
+          pip install pyyaml jsonschema
+          python oe/integrations/plain-python/oe_loop.py decide --run $R | tee decision.json
+          # Splits → start the adjudicator job (fresh context) here, then record results in registers.
+      - name: Alert on P1 / guardrail events only
+        env:
+          OE_ALERT_WEBHOOK_URL: ${{ secrets.OE_ALERT_WEBHOOK_URL }}
+        run: python scripts/alert_if_critical.py --config oe.config.yaml   # wraps oe/tools/alert.py

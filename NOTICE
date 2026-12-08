@@ -1,0 +1,15 @@
+Outcome Engineering Testing Framework
+Copyright 2026 The Outcome Engineering Testing Framework contributors
+
+This product includes material adapted from "Outcome Engineering" v0.1.0,
+(c) Tokunbo Elegbe and contributors, licensed under the Apache License 2.0
+(https://github.com/tokunboelegbe/outcome-engineering).
+
+Changes made: the three modes (Task, Capability, Audit) and ten principles were
+reworded for software testing; added a project-config step, three-value test
+verdicts (pass/fail/indeterminate), evidence separation for blind independent
+verification, adjudication, production-testing guardrails, canary rules, an
+app-adapter spec, templates, schemas, and tooling.
+
+The upstream work is experimental (v0.1.0) and has not been independently
+evaluated. Neither has this adaptation.

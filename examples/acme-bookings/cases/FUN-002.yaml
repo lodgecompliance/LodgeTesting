@@ -1,0 +1,57 @@
+id: FUN-002
+title: "Confirmation is sent once and the public page does not upsell before purchase"
+track: FUN
+area: "Confirmations & public booking page"
+version: 1
+maturity: draft
+consecutive_agreeing_runs: 0
+is_canary: false
+source_context: "ACME-CTX-0001"
+context_steps: [3, 4, 6]
+why_it_matters: "Customers need exactly one confirmation and an honest public page."
+intended_outcome: "Staff sends one confirmation to the test inbox, and the public page shows only the base-booking actions before any upgrade."
+preconditions: ["A paid test booking exists", "Human approval for the send (recipient named)"]
+test_data: { fixture: "paid test booking", fresh_fixture_required: true, consumes_state: true }
+test_account_role: staff_test
+human_touchpoints: [staff_login_exception, send_approval, escalation]
+steps:
+  - "Sign in with the approved staff-login exception"
+  - "Open the test booking → Send confirmation (after human approval naming the recipient)"
+  - "Capture the toast"
+  - "Read-only DB check: count email_outbox rows for the booking"
+  - "capture_spa.py on the public booking link in a fresh context with expect/forbid strings"
+  - "Open the emailed link (needs inbox access from the human)"
+guardrail_level: state-changing
+requires_authorization: false
+automation: mixed
+verification_method: "Screenshot, DB query result, rendered DOM grep counts"
+cleanup: "Delete test booking; revoke public link"
+standards: []
+acceptance_criteria:
+  - id: FUN-002-AC01
+    text: "After Send, a toast reads 'Confirmation sent' (close-enough wording allowed)."
+    check_type: mechanical
+    source_of_truth: ui
+    evidence_required: ["screenshot with toast"]
+    indeterminate_when: "Toast not captured; send already consumed for this booking."
+    expect: ["Confirmation sent"]
+  - id: FUN-002-AC02
+    text: "Exactly one email_outbox row exists for the booking, addressed to a qa+ inbox."
+    check_type: mechanical
+    source_of_truth: db
+    evidence_required: ["read-only query result JSON"]
+    indeterminate_when: "No count evidence (screenshots of a mailbox list without sender/count are insufficient)."
+  - id: FUN-002-AC03
+    text: "In a fresh browser, the public page shows 'Manage booking' and shows neither 'Upgrade to Plus' nor '$49.00' (rendered DOM count 0)."
+    check_type: mechanical
+    source_of_truth: ui
+    evidence_required: ["full-page screenshot", "rendered DOM", "grep counts"]
+    indeterminate_when: "Only the app shell was captured, or the page was captured signed-in."
+    expect: ["Manage booking"]
+    forbid: ["Upgrade to Plus", "$49.00"]
+  - id: FUN-002-AC04
+    text: "The link in the received email opens the same public page (same booking reference)."
+    check_type: mechanical
+    source_of_truth: email
+    evidence_required: ["email screenshot with link (codes redacted)", "page capture from that link"]
+    indeterminate_when: "No access to the received email."

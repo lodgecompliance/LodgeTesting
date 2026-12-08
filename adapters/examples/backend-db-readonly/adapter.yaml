@@ -1,0 +1,18 @@
+name: "Acme Bookings (database, read-only)"
+kind: backend
+environments:
+  production:
+    base_url: "postgresql://readonly-replica.acme-bookings.example:5432/acme"
+    in_scope_hosts: ["readonly-replica.acme-bookings.example"]
+auth:
+  method: password
+  credential_ref: "env:ACME_DB_READONLY_PASSWORD"   # a DB role with SELECT-only grants
+otp_handoff: { method: none, store: false }
+payments: { sandbox: true, sandbox_proof: ["text_contains:livemode=false"] }
+fixtures:
+  create: { none: { how: "Backend checks never create data" } }
+  cleanup: { none: { how: "n/a" } }
+forbidden_data:
+  identifiers: ["Harbor View Resort LLC"]
+  read_only_tables: ["bookings", "customers", "payments", "email_outbox"]
+sends: { requires_approval: true }

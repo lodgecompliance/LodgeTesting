@@ -1,0 +1,44 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "parent_run_id": null,
+  "type": "one-off",
+  "status": "verified",
+  "context_id": "ACME-CTX-0001",
+  "suite": "",
+  "environment": "production",
+  "timezone": "Europe/Paris",
+  "started_at": "2026-12-08T10:30:00+01:00",
+  "ended_at": "2026-12-08T11:40:00+01:00",
+  "skill_versions": {"outcome-engineering-testing": "1.0.0", "run-test": "1.0.0", "verify-test-run": "1.0.0"},
+  "cases": [{"id": "FUN-001", "version": 2}, {"id": "FUN-002", "version": 1}, {"id": "API-001", "version": 1}],
+  "actors": {"tester": "tester-agent", "verifier": "verifier-agent", "adjudicator": "fresh-context-adjudicator", "human_owner": "acme-qa-owner"},
+  "accounts_used": [
+    {"role": "customer_test", "account_ref": "qa+customer@acme-bookings.example"},
+    {"role": "staff", "account_ref": "ops-staff", "exception": "approved by acme-qa-owner 2026-12-07 for step 3 on OE-TEST bookings"},
+    {"role": "anonymous", "account_ref": "fresh browser context"}
+  ],
+  "intended_outcome": "Book, pay (sandbox), confirm once, honest public page, API guarded.",
+  "steps": [
+    {"n": 1, "title": "Customer books", "criteria": ["FUN-001-AC01"], "tester_verdict": "pass", "verifier_verdict": "pass", "adjudicator_verdict": null, "accepted_verdict": "pass", "decision_path": "agree"},
+    {"n": 2, "title": "Sandbox payment", "criteria": ["FUN-001-AC02"], "tester_verdict": "pass", "verifier_verdict": "pass", "adjudicator_verdict": null, "accepted_verdict": "pass", "decision_path": "agree"},
+    {"n": 3, "title": "Staff sends confirmation", "criteria": ["FUN-002-AC01", "FUN-002-AC02"], "tester_verdict": "pass", "verifier_verdict": "pass", "adjudicator_verdict": null, "accepted_verdict": "pass", "decision_path": "agree", "recovery": ["fresh-fixture re-test 2026-12-08 (AB-000124)", "re-capture 2026-12-08 (DB outbox count)"]},
+    {"n": 4, "title": "Public page before upgrade", "criteria": ["FUN-002-AC03"], "tester_verdict": "fail", "verifier_verdict": "pass", "adjudicator_verdict": "fail", "accepted_verdict": "fail", "decision_path": "adjudicated"},
+    {"n": 5, "title": "API without key", "criteria": ["API-001-AC01", "API-001-AC02"], "tester_verdict": "pass", "verifier_verdict": "pass", "adjudicator_verdict": null, "accepted_verdict": "pass", "decision_path": "agree"},
+    {"n": 6, "title": "Emailed link opens page", "criteria": ["FUN-002-AC04"], "tester_verdict": "indeterminate", "verifier_verdict": "indeterminate", "adjudicator_verdict": null, "accepted_verdict": "indeterminate", "decision_path": "agree", "indeterminate_reason": "needs_human_input", "recovery": ["escalation question to human owner 2026-12-08"]}
+  ],
+  "human_approvals": [
+    {"at": "2026-12-08T10:40:00+01:00", "by": "acme-qa-owner", "scope": "Send confirmation for AB-000123 to qa+customer@acme-bookings.example"},
+    {"at": "2026-12-08T10:50:00+01:00", "by": "acme-qa-owner", "scope": "Create fresh fixture AB-000124 and send its confirmation to qa+customer@acme-bookings.example"}
+  ],
+  "cleanup": [
+    {"artifact": "Booking AB-000123 'OE-TEST Cabin'", "created_at": "2026-12-08T10:34:00+01:00", "status": "pending"},
+    {"artifact": "Booking AB-000124 'OE-TEST Cabin 2'", "created_at": "2026-12-08T10:50:00+01:00", "status": "pending"},
+    {"artifact": "Public link for AB-000124", "created_at": "2026-12-08T10:51:00+01:00", "status": "pending"}
+  ],
+  "bugs": ["ACME-BUG-0001"],
+  "improvements": ["ACME-IMP-0001"],
+  "canary_result": "n/a",
+  "data_class": "test",
+  "limitations": ["Step 6 indeterminate pending human escalation", "Cleanup pending human approval"],
+  "documents": {"plan": "TESTER/PLAN.md", "log": "TESTER/LOG.md", "rpt": "TESTER/RPT.md", "vrf": "VERIFIER/VRF.md", "adj": "VERIFIER/ADJ.md", "evidence": "EVID/manifest.json"}
+}

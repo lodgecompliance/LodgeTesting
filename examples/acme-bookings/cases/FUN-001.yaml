@@ -1,0 +1,43 @@
+id: FUN-001
+title: "Customer can create a booking and pay in sandbox"
+track: FUN
+area: "Booking & checkout"
+version: 2
+maturity: draft
+consecutive_agreeing_runs: 1
+is_canary: false
+source_context: "ACME-CTX-0001"
+context_steps: [1, 2]
+why_it_matters: "Booking and payment is the core revenue flow."
+intended_outcome: "A test customer creates a booking and completes a sandbox payment, and the booking shows as Paid."
+preconditions: ["customer_test can sign in (OTP from the human owner)"]
+test_data: { fixture: "booking 'OE-TEST Cabin'", fresh_fixture_required: false, consumes_state: true }
+test_account_role: customer_test
+human_touchpoints: [otp, purchase_sandbox]
+steps:
+  - "Sign in as customer_test; request the OTP via the adapter handoff"
+  - "New booking → property 'OE-TEST Cabin' → Create"
+  - "Capture the booking page"
+  - "Pay → on checkout, confirm sandbox proof before paying with the test card"
+  - "Capture checkout and the booking status"
+guardrail_level: state-changing
+requires_authorization: false
+automation: browser
+verification_method: "Screenshots + rendered DOM grep"
+cleanup: "Delete the test booking via Staff UI; record on cleanup list at creation"
+standards: []
+acceptance_criteria:
+  - id: FUN-001-AC01
+    text: "After Create, the page shows 'Booking created' and a reference matching ^AB-[0-9]{6}$."
+    check_type: mechanical
+    source_of_truth: ui
+    evidence_required: ["screenshot of booking page after create"]
+    indeterminate_when: "Screenshot taken before create completed, or of another booking."
+    expect: ["Booking created"]
+  - id: FUN-001-AC02
+    text: "Checkout shows a sandbox indicator ('Test mode' badge or cs_test_ session URL) and the booking then shows status 'Paid'."
+    check_type: mechanical
+    source_of_truth: ui
+    evidence_required: ["screenshot of checkout with sandbox indicator", "screenshot of booking status"]
+    indeterminate_when: "No sandbox indicator visible in evidence (then also a guardrail event)."
+    expect: ["Test mode", "Paid"]

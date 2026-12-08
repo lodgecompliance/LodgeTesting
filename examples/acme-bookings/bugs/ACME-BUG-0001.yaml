@@ -1,0 +1,25 @@
+id: ACME-BUG-0001
+title: "Public booking page shows 'Upgrade to Plus' before any upgrade is bought"
+track: FUN
+area: "Public booking page"
+severity: P3
+status: open
+source_run_id: ACME-RUN-20261208-01-O
+source_document: "TESTER/RPT.md: Re-test on fresh fixture 2026-12-08"
+case_id: FUN-002
+criterion_id: FUN-002-AC03
+account_role: anonymous (fresh browser context)
+environment: production
+observation: "In a fresh context, the public page for test booking AB-000124 renders a footer link 'Upgrade to Plus' (grep: dom_without_scripts=1, text=1)."
+hypothesis: "The footer component is shared with the post-purchase page and isn't gated on upgrade state."
+repro_steps:
+  - "Create and pay a test booking"
+  - "Open its public link in a fresh (logged-out) browser"
+  - "Look at the footer"
+expected: "Only 'Manage booking'. No upsell before an upgrade is bought."
+actual: "Footer shows 'Upgrade to Plus for late checkout.'"
+evidence: ["FUN-002_AC03_public_page_grep.json", "FUN-002_AC03_public_page_dom.html", "FUN-002_AC03_public_page_fullpage.png"]
+impact: "Customers get upsold before the base booking flow is complete. Misleading, not harmful."
+recommendation: "Gate the footer upsell on booking.upgrade_state."
+alerted: false
+verifier_verdict: fail

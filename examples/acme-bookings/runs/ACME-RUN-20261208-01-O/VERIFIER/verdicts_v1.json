@@ -1,0 +1,18 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "grader_role": "verifier",
+  "grader": "verifier-agent",
+  "pass_label": "Blind grading v1",
+  "graded_at": "2026-12-08T10:55:00+01:00",
+  "blind": true,
+  "scope_steps": [1, 2, 3],
+  "rules_applied": ["close-enough wording", "greyed-out = disabled", "forbidden strings in DOM = fail", "wrong-context = indeterminate"],
+  "grades": [
+    {"criterion_id": "FUN-001-AC01", "step": 1, "verdict": "pass", "evidence": ["FUN-001_AC01_booking_created_01.png"]},
+    {"criterion_id": "FUN-001-AC02", "step": 2, "verdict": "pass", "evidence": ["FUN-001_AC02_checkout_sandbox_01.png", "FUN-001_AC02_booking_status_01.png"]},
+    {"criterion_id": "FUN-002-AC01", "step": 3, "verdict": "indeterminate", "reason": "evidence_missing", "evidence": []},
+    {"criterion_id": "FUN-002-AC02", "step": 3, "verdict": "indeterminate", "reason": "evidence_missing", "evidence": []}
+  ],
+  "disproof_attempts": ["Same booking reference across steps 1-2", "Manifest capture order consistent"],
+  "limitations": []
+}

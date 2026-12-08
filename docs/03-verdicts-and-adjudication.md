@@ -1,0 +1,54 @@
+# Verdict model and adjudication
+
+## Values
+
+| Verdict | Meaning |
+|---|---|
+| `pass` | Evidence from the criterion's named source of truth shows the criterion was met. |
+| `fail` | Evidence shows the criterion was **not** met. |
+| `indeterminate` | The criterion can't be graded: evidence is missing, truncated, ambiguous or contaminated, or the step was never exercised. |
+
+**Indeterminate never counts as a pass.** A check that didn't run hasn't failed either. Record *why* every indeterminate happened (`reason` in `schemas/verdict.schema.json`), because the reason picks the recovery path:
+
+| Indeterminate reason | Typical recovery |
+|---|---|
+| `evidence_missing` | Re-capture pass (same fixture, same state) |
+| `state_consumed` | Fresh-fixture re-test, for example create a fresh record because the original was already sent or purchased |
+| `not_exercised` | Re-run the step |
+| `needs_human_input` | Escalation question to the human owner |
+| `out_of_scope_data` | A precondition doesn't exist in test data, for example "no test record of plan type X exists". Ask the human or create a fixture. |
+| `ambiguous_criterion` | Improvement item to tighten the AC |
+
+## Grading granularity
+Grade per **acceptance criterion**. When the human wrote a multi-step context, also roll up per **step**:
+- any AC `fail` → step `fail`
+- else any AC `indeterminate` → step `indeterminate`
+- else → step `pass`
+
+## Standard Verifier rules
+These are defaults. The config's `verifier_rules` can override them, and both agents must apply the same rules.
+
+1. **Blind.** Grade from ACs and `EVID/` only.
+2. **Close-enough wording counts.** UI text that differs in case, punctuation, whitespace or trivial wording ("Book now" vs "Book Now") matches. A different *meaning* doesn't.
+3. **A greyed-out control counts as disabled** when the evidence shows the visual disabled state, even without a DOM `disabled` attribute.
+4. **Wrong-context evidence is indeterminate.** That covers a different run, account, role or fixture, or evidence captured before the action completed.
+5. **Forbidden content found means fail.** If the AC lists forbidden strings and the DOM grep finds them, the criterion fails even when the screenshot looks fine.
+6. **Unredacted-but-unreadable evidence is indeterminate.** If redaction destroyed the very thing being graded, re-capture.
+
+## Comparison and decision path
+
+```
+Tester grade == Verifier grade         → accepted = shared grade, decision_path = agree
+Tester grade != Verifier grade         → Adjudicator grades blind (ADJ)
+  2 of 3 agree                         → accepted = majority,      decision_path = adjudicated
+  all three differ                     → accepted = indeterminate, decision_path = indeterminate
+                                         + open improvement item (usually the AC)
+```
+
+Majority is a decision rule, not proof. If the evidence contradicts the majority, record `indeterminate` and say so.
+
+## Re-grading
+After a re-capture or re-test, the Verifier re-grades in a **new dated section** of the VRF (`## Re-grade YYYY-MM-DD`). Earlier grades stay. The latest accepted result wins, and the register keeps the history.
+
+## Canary accuracy
+Canary cases have a known answer, known-pass or planted-flaw, stored only in the Tester's canary key. After the VRF is written, the Tester compares and records `canary_result` (`correct` / `incorrect`). If accuracy drops below the config threshold, open an `investigate-finding` item for the Verifier setup.

@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-08T10:52:21+01:00",
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8765/v1/health",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Server": "BaseHTTP/0.6 Python/3.13.5",
+      "Date": "Tue, 08 Dec 2026 09:52:21 GMT",
+      "Content-Type": "application/json",
+      "Set-Cookie": "[REDACTED]"
+    },
+    "elapsed_ms": 9,
+    "json": {
+      "status": "ok"
+    },
+    "text_excerpt": null
+  },
+  "note": ""
+}

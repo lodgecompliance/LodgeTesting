@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/oe-testing-framework/schemas/adapter.schema.json",
+  "title": "OE app adapter (adapter.yaml)",
+  "type": "object",
+  "required": [
+    "name",
+    "kind",
+    "environments",
+    "auth",
+    "otp_handoff",
+    "payments",
+    "fixtures",
+    "forbidden_data",
+    "sends"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "web",
+        "api",
+        "backend",
+        "mixed"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "environments": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "base_url"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "api_base_url": {
+            "type": "string"
+          },
+          "in_scope_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "password",
+            "sso_test_tenant",
+            "api_key",
+            "oauth_client_credentials",
+            "magic_link",
+            "otp_email",
+            "session_state",
+            "none"
+          ]
+        },
+        "login_url": {
+          "type": "string"
+        },
+        "credential_ref": {
+          "type": "string",
+          "description": "vault path or env var NAME, never the secret"
+        },
+        "storage_state": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "object"
+        }
+      }
+    },
+    "otp_handoff": {
+      "type": "object",
+      "required": [
+        "method",
+        "store"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "human_form",
+            "manual_prompt",
+            "webhook_to_human",
+            "none"
+          ]
+        },
+        "store": {
+          "const": false,
+          "description": "Must be false: codes are never stored"
+        },
+        "timeout_seconds": {
+          "type": "integer"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      }
+    },
+    "payments": {
+      "type": "object",
+      "required": [
+        "sandbox"
+      ],
+      "properties": {
+        "sandbox": {
+          "const": true
+        },
+        "sandbox_proof": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_card_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "fixtures": {
+      "type": "object",
+      "required": [
+        "create",
+        "cleanup"
+      ],
+      "properties": {
+        "create": {
+          "type": "object"
+        },
+        "cleanup": {
+          "type": "object"
+        },
+        "naming": {
+          "type": "string"
+        }
+      }
+    },
+    "forbidden_data": {
+      "type": "object",
+      "properties": {
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "read_only_tables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sends": {
+      "type": "object",
+      "required": [
+        "requires_approval"
+      ],
+      "properties": {
+        "requires_approval": {
+          "const": true
+        },
+        "allowed_recipient_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capture": {
+      "type": "object"
+    }
+  }
+}

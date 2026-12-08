@@ -1,0 +1,51 @@
+# adapter.yaml: plug an application into the OE framework (schema: schemas/adapter.schema.json)
+name: "Your App"
+kind: web                       # web | api | backend | mixed
+description: "What the app is, in one line."
+
+environments:
+  production:
+    base_url: "https://app.example.com"
+    api_base_url: "https://api.example.com"
+    in_scope_hosts: ["app.example.com", "api.example.com"]
+
+auth:
+  method: password              # password | sso_test_tenant | api_key | oauth_client_credentials | magic_link | otp_email | session_state | none
+  login_url: "https://app.example.com/login"
+  credential_ref: "env:YOURAPP_{ROLE}_PASSWORD"   # vault path or env var NAME, never the secret
+  roles:
+    customer_test: { account_ref: "qa+customer@example.com" }
+    staff_test:    { account_ref: "qa+staff@example.com" }
+
+otp_handoff:
+  method: human_form            # human_form | manual_prompt | webhook_to_human | none
+  store: false                  # must be false
+  timeout_seconds: 600
+  instructions: "Ask the human owner for the sign-in code. Fill it directly. Never echo it."
+
+payments:
+  sandbox: true                 # must be true
+  sandbox_proof:
+    - "url_contains:cs_test_"
+    - "text_contains:Test mode"
+  test_card_ref: "documented processor test card"
+
+fixtures:
+  naming: "OE-TEST {run_id} {n}"
+  create:
+    booking: { how: "UI: New booking as customer_test, property 'OE-TEST …'", api: "POST /v1/bookings" }
+  cleanup:
+    booking: { how: "Staff UI: Cancel + delete test booking", api: "DELETE /v1/bookings/{id}" }
+
+forbidden_data:
+  identifiers: ["Real Customer Inc"]
+  patterns: ["\\bsk_live_[A-Za-z0-9]{8,}"]
+  read_only_tables: ["customers", "payments"]
+
+sends:
+  requires_approval: true       # must be true
+  allowed_recipient_patterns: ["^qa\\+.*@example\\.com$"]
+
+capture:
+  wait_for: "main"
+  settle_ms: 1500

@@ -1,0 +1,9 @@
+# Core (validate.py, new_run.py, manifest.py)
+jsonschema>=4.18
+PyYAML>=6.0
+# redact_image.py
+Pillow>=10.0
+# capture_spa.py  (then: python -m playwright install chromium)
+playwright>=1.40
+# tests
+pytest>=7.0

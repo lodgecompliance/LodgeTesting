@@ -1,0 +1,1 @@
+bug_id,title,track,area,case_id,criterion_id,source_run_id,source_document,account_role,environment,severity,cvss_score,cvss_vector,observation,hypothesis,expected,actual,evidence,impact,recommendation,status,alerted,verifier_verdict,verifier_notes

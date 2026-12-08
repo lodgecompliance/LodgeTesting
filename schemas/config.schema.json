@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/oe-testing-framework/schemas/config.schema.json",
+  "title": "oe.config.yaml",
+  "type": "object",
+  "required": [
+    "project",
+    "app",
+    "environments",
+    "test_accounts",
+    "guardrails",
+    "storage",
+    "naming",
+    "timezone"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "project": {
+      "type": "string"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "IANA zone, e.g. Europe/Berlin"
+    },
+    "app": {
+      "type": "object",
+      "required": [
+        "name",
+        "adapter"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "environments": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "base_url",
+          "in_scope_hosts"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "in_scope_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "production": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "properties": {
+        "tester": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string"
+        },
+        "adjudicator": {
+          "type": "string"
+        },
+        "human_owner": {
+          "type": "string"
+        }
+      }
+    },
+    "test_accounts": {
+      "type": "object",
+      "required": [
+        "allowed_patterns",
+        "credential_source"
+      ],
+      "properties": {
+        "allowed_patterns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "account_ref": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "credential_source": {
+          "type": "string"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "account_ref",
+              "allowed_for",
+              "approved_by"
+            ],
+            "properties": {
+              "account_ref": {
+                "type": "string"
+              },
+              "allowed_for": {
+                "type": "string"
+              },
+              "approved_by": {
+                "type": "string"
+              },
+              "data_rule": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "forbidden_data": {
+      "type": "object",
+      "properties": {
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "required": [
+        "test_data_only",
+        "otp_via_human_only",
+        "sandbox_payments_only",
+        "send_requires_approval",
+        "cleanup_list_required"
+      ],
+      "properties": {
+        "test_data_only": {
+          "const": true
+        },
+        "otp_via_human_only": {
+          "const": true
+        },
+        "sandbox_payments_only": {
+          "const": true
+        },
+        "send_requires_approval": {
+          "const": true
+        },
+        "cleanup_list_required": {
+          "const": true
+        },
+        "approved_send_recipients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "destructive_requires_authorization": {
+          "type": "boolean"
+        },
+        "one_browser_session_at_a_time": {
+          "type": "boolean"
+        },
+        "extra": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stop_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rate_limits": {
+      "type": "object"
+    },
+    "time_window": {
+      "type": "string"
+    },
+    "maturity_threshold": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "canary": {
+      "type": "object",
+      "properties": {
+        "key_location": {
+          "type": "string"
+        },
+        "accuracy_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "verifier_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "source"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "default",
+              "human_ruling",
+              "relayed_unconfirmed"
+            ]
+          },
+          "date": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "alerts": {
+      "type": "object",
+      "properties": {
+        "severities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guardrail_events": {
+          "type": "boolean"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "webhook",
+                  "email",
+                  "teams",
+                  "pager",
+                  "chat",
+                  "stdout"
+                ]
+              },
+              "target_env": {
+                "type": "string",
+                "description": "Name of env var holding the webhook URL/address; never inline secrets"
+              },
+              "detail": {
+                "enum": [
+                  "full",
+                  "minimal"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "backend"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "local",
+            "git",
+            "s3",
+            "gdrive",
+            "notion"
+          ]
+        },
+        "library": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "string"
+        },
+        "registers": {
+          "type": "string"
+        },
+        "retention_days": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "naming": {
+      "type": "object",
+      "required": [
+        "prefix"
+      ],
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+version: "1.0"
+project: "Acme Bookings QA"
+timezone: "Europe/Paris"
+app:
+  name: "Acme Bookings"
+  adapter: "./adapter.yaml"
+  description: "Fictional cabin-booking SPA with a public API."
+environments:
+  production:
+    base_url: "https://app.acme-bookings.example"
+    in_scope_hosts: ["app.acme-bookings.example", "api.acme-bookings.example", "127.0.0.1"]
+    production: true
+roles:
+  tester: "tester-agent"
+  verifier: "verifier-agent"
+  adjudicator: "fresh-context-adjudicator"
+  human_owner: "acme-qa-owner"
+test_accounts:
+  allowed_patterns: ["^qa\\+.*@acme-bookings\\.example$"]
+  credential_source: "env:ACME_{ROLE}_PASSWORD"
+  roles:
+    customer_test: { account_ref: "qa+customer@acme-bookings.example", description: "Customer persona" }
+    staff_test:    { account_ref: "qa+staff@acme-bookings.example", description: "Staff persona (cannot send emails)" }
+  exceptions:
+    - account_ref: "ops-staff (named non-test staff login)"
+      allowed_for: "Context step 3 (send confirmation) on OE-TEST bookings only"
+      approved_by: "acme-qa-owner, 2026-12-07"
+      data_rule: "Recipient must be the test booking's qa+ inbox"
+forbidden_data:
+  identifiers: ["Harbor View Resort LLC", "Pinecrest Cabins Ltd"]
+  patterns: ["\\bsk_live_[A-Za-z0-9]{8,}"]
+  notes: "Only bookings whose property name starts with 'OE-TEST' are test data."
+guardrails:
+  test_data_only: true
+  otp_via_human_only: true
+  sandbox_payments_only: true
+  send_requires_approval: true
+  cleanup_list_required: true
+  approved_send_recipients: ["qa+customer@acme-bookings.example"]
+  destructive_requires_authorization: true
+  one_browser_session_at_a_time: true
+stop_conditions:
+  - "Unexpected exposure of customer data"
+  - "Payment flow without sandbox proof"
+  - "Send to an unapproved recipient"
+  - "Human owner says stop"
+rate_limits: { max_requests_per_minute: 30 }
+maturity_threshold: 3
+canary:
+  key_location: "private://acme-qa/tester-only/canary-key.csv"
+  accuracy_threshold: 0.9
+verifier_rules:
+  - { rule: "Close-enough wording counts; different meaning does not.", source: human_ruling, date: "2026-12-07" }
+  - { rule: "A greyed-out control counts as disabled.", source: human_ruling, date: "2026-12-07" }
+  - { rule: "Forbidden strings found in the rendered DOM mean fail.", source: default }
+  - { rule: "Test-persona names in internal evidence need not be redacted.", source: human_ruling, date: "2026-12-07" }
+alerts:
+  severities: ["P1"]
+  guardrail_events: true
+  channels:
+    - { name: "qa-alerts", type: webhook, target_env: "ACME_QA_WEBHOOK_URL", detail: full }
+    - { name: "dev", type: webhook, target_env: "ACME_DEV_WEBHOOK_URL", detail: minimal }
+storage:
+  backend: git
+  library: "./cases"
+  runs: "./runs"
+  registers: "./registers"
+  retention_days: 365
+naming:
+  prefix: "ACME"

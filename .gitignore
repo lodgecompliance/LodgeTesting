@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Never commit real run evidence from your own app to a public fork.
+my-testing/
+runs-private/
+*.storage-state.json
+.env

@@ -1,0 +1,42 @@
+# Roles
+
+Four roles. One entity must never hold both **Tester** and **Verifier** for the same run. They can be two agents, an agent and a human, or two humans.
+
+## Tester
+- Designs cases (`design-test-case`) and runs them (`run-test`).
+- Writes `TESTER/PLAN`, `TESTER/LOG` (append-only) and `TESTER/RPT` (append-only dated sections).
+- Saves **raw** evidence into `EVID/` and keeps `EVID/manifest.json` current.
+- Self-grades, labeled *unverified* until verified.
+- Raises bugs, sends Critical or guardrail alerts, and keeps the cleanup list.
+- Owns the **canary key**, which only the Tester may see.
+- Hands off to the Verifier **without** verdicts, severities, or any link to `TESTER/`.
+
+## Verifier
+- Grades from the acceptance criteria and `EVID/` only (`verify-test-run`).
+- Never opens `TESTER/`, the canary key, or the Tester's verdict columns before writing its own grades.
+- Tries to disprove the result: wrong account, wrong run, evidence captured before the action finished, a step that was never exercised.
+- Writes `VERIFIER/VRF` and `VERIFIER/verdicts.json`, then compares its grades with the Tester's.
+- Can re-grade after a re-capture or re-test. Each pass gets a new dated section, and nothing earlier is overwritten.
+
+## Adjudicator
+- Starts in a **fresh context**: a new agent instance or session with no conversation history.
+- Gets only the ACs and `EVID/`, not either verdict, not `TESTER/`, and not the canary key.
+- Writes `VERIFIER/ADJ`. The majority of Tester, Verifier and Adjudicator decides.
+
+## Human owner
+- Writes the test context and the config, including guardrails, scope, test-account policy and alert channels.
+- Is the **only** source of one-time codes (OTP/2FA), through the OTP handoff hook.
+- **Approves every outbound send** (email, message, report delivery) and every action outside the guardrails.
+- Answers escalation questions, such as "Is there a sent-mail log we can count from?"
+- Gives rulings that set grading policy, for example "close-enough wording is acceptable". Rulings are written into the config's `verifier_rules` so both agents apply them the same way, and a ruling counts only if the human actually gave it. A ruling one agent relays to another is recorded as relayed until the human confirms it.
+
+## Separation matrix
+
+| Artifact | Tester | Verifier | Adjudicator | Human |
+|---|---|---|---|---|
+| ACs / test library | read/write | read | read | read/write |
+| `EVID/` | write | read | read | read |
+| `TESTER/` (PLAN/LOG/RPT) | write | after grading only | never | read |
+| `VERIFIER/` (VRF/ADJ) | read after VRF | write | write ADJ | read |
+| Canary key | read/write | never | never | read |
+| Secrets / OTPs | use transiently, never store | none | none | provide |

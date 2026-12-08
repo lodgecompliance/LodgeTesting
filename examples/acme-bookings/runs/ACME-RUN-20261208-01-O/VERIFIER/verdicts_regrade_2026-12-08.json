@@ -1,0 +1,18 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "grader_role": "verifier",
+  "grader": "verifier-agent",
+  "pass_label": "Re-grade 2026-12-08 (step 3) + first grading (steps 4-6)",
+  "graded_at": "2026-12-08T11:20:00+01:00",
+  "blind": true,
+  "scope_steps": [3, 4, 5, 6],
+  "grades": [
+    {"criterion_id": "FUN-002-AC01", "step": 3, "verdict": "pass", "evidence": ["FUN-002_AC01_retest_send_toast_01.png"]},
+    {"criterion_id": "FUN-002-AC02", "step": 3, "verdict": "pass", "evidence": ["FUN-002_AC02_outbox_count_retest_booking_query.json"]},
+    {"criterion_id": "FUN-002-AC03", "step": 4, "verdict": "pass", "evidence": ["FUN-002_AC03_public_page_fullpage.png"], "notes": "Later found to have missed the grep JSON; see ADJ and ACME-IMP-0001"},
+    {"criterion_id": "FUN-002-AC04", "step": 6, "verdict": "indeterminate", "reason": "needs_human_input", "evidence": ["FUN-002_AC04_human_inbox_screenshot_01.png"]},
+    {"criterion_id": "API-001-AC01", "step": 5, "verdict": "pass", "evidence": ["API-001_AC01_health_exchange.json"]},
+    {"criterion_id": "API-001-AC02", "step": 5, "verdict": "pass", "evidence": ["API-001_AC02_rooms_without_key_exchange.json"]}
+  ],
+  "disproof_attempts": ["Fresh fixture consistent across AC01/AC02", "No API key header on AC02 request"]
+}

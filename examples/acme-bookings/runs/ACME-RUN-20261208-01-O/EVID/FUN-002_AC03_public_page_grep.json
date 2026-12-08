@@ -1,0 +1,38 @@
+{
+  "captured_at": "2026-12-08T10:52:21+01:00",
+  "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+  "final_url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+  "title": "Acme Bookings",
+  "case_insensitive": false,
+  "note": "Raw hit counts (observations, not verdicts). dom = full rendered HTML incl. inline scripts; dom_without_scripts = rendered markup minus <script>/<style>/<noscript>; text = visible body text.",
+  "expect": {
+    "dom": {
+      "Manage booking": 2,
+      "AB-000124": 2
+    },
+    "dom_without_scripts": {
+      "Manage booking": 1,
+      "AB-000124": 1
+    },
+    "text": {
+      "Manage booking": 1,
+      "AB-000124": 1
+    }
+  },
+  "forbid": {
+    "dom": {
+      "Upgrade to Plus": 2,
+      "$49.00": 0
+    },
+    "dom_without_scripts": {
+      "Upgrade to Plus": 1,
+      "$49.00": 0
+    },
+    "text": {
+      "Upgrade to Plus": 1,
+      "$49.00": 0
+    }
+  },
+  "dom_bytes": 1329,
+  "visible_text_chars": 169
+}

@@ -1,0 +1,190 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "generated_by": "build_demo_evidence.py",
+  "files": [
+    {
+      "path": "FUN-001_AC01_booking_created_01.png",
+      "case_id": "FUN-001",
+      "criterion_ids": [
+        "FUN-001-AC01"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "browser screenshot (mock)",
+      "source": "agent",
+      "sha256": "6552ad35cd35c73966c7bb300fa568971f3272b0671d03c6d03626ac4d065191",
+      "actor_role": "customer_test",
+      "description": "Booking created",
+      "pass_label": "initial",
+      "step": 1
+    },
+    {
+      "path": "FUN-001_AC02_checkout_sandbox_01.png",
+      "case_id": "FUN-001",
+      "criterion_ids": [
+        "FUN-001-AC02"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "browser screenshot (mock)",
+      "source": "agent",
+      "sha256": "0430e2926a9c7ee4dbf39b69a5ef4761ada47984b89e927a62d9cc677bee9c61",
+      "actor_role": "customer_test",
+      "description": "Checkout",
+      "pass_label": "initial",
+      "step": 2
+    },
+    {
+      "path": "FUN-001_AC02_booking_status_01.png",
+      "case_id": "FUN-001",
+      "criterion_ids": [
+        "FUN-001-AC02"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "browser screenshot (mock)",
+      "source": "agent",
+      "sha256": "11a0a636fa523c37119ca01a8ab12f28d7569e712fd6e86ddde4468d1edb7589",
+      "actor_role": "customer_test",
+      "description": "Booking AB-000123",
+      "pass_label": "initial",
+      "step": 2
+    },
+    {
+      "path": "FUN-002_AC01_retest_send_toast_01.png",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC01"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "browser screenshot (mock)",
+      "source": "agent",
+      "sha256": "ff253b34d56e8122c0fc06efc9bb363ac0789b6711c7a28382853d0e81fa073f",
+      "actor_role": "staff-exception",
+      "description": "Booking AB-000124 (fresh fixture)",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "step": 3
+    },
+    {
+      "path": "FUN-002_AC02_outbox_count_retest_booking_query.json",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC02"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "db_readonly_check.py/sqlite3",
+      "source": "tool",
+      "sha256": "9883bf0de839299f776d7b408b5b60a1646a668d9497daa2a0ec734c7f3888d7",
+      "actor_role": "db_readonly",
+      "description": "read-only query, 1 row(s)",
+      "pass_label": "Re-capture 2026-12-08",
+      "step": 3
+    },
+    {
+      "path": "FUN-002_AC03_public_page_fullpage.png",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "capture_spa.py/playwright-chromium",
+      "source": "tool",
+      "sha256": "566bbe2268f10f2f7c4b5ffc7395d3b66deb825a6801ef08657503c2c29b030a",
+      "actor_role": "anonymous-fresh-context",
+      "description": "Full-page screenshot: Acme Bookings",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]"
+    },
+    {
+      "path": "FUN-002_AC03_public_page_dom.html",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "capture_spa.py/playwright-chromium",
+      "source": "tool",
+      "sha256": "e18c022e7a339f97d724ac6c9cda8d58d6f2fdd19cabb4bdf49017fa0583e1df",
+      "actor_role": "anonymous-fresh-context",
+      "description": "Rendered DOM after load",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]"
+    },
+    {
+      "path": "FUN-002_AC03_public_page_network.json",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "capture_spa.py/playwright-chromium",
+      "source": "tool",
+      "sha256": "f36a1eb26c5236c42e3b8742ce5f972a05af05bfaad37019e1ea2dfe18026ef7",
+      "actor_role": "anonymous-fresh-context",
+      "description": "Network log, 2 requests, redacted",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+      "redactions": [
+        "sensitive headers/params"
+      ]
+    },
+    {
+      "path": "FUN-002_AC03_public_page_grep.json",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "capture_spa.py/playwright-chromium",
+      "source": "tool",
+      "sha256": "cbed2f38a8c4856b5042e556a17ce9f9f883425d0e0ac3cb3557b1b64b469d8f",
+      "actor_role": "anonymous-fresh-context",
+      "description": "expect/forbid hit counts",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]"
+    },
+    {
+      "path": "API-001_AC01_health_exchange.json",
+      "case_id": "API-001",
+      "criterion_ids": [
+        "API-001-AC01"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "api_check.py/urllib",
+      "source": "tool",
+      "sha256": "7964c99c33b961d2cad4bdf469c7106d0036fefb1ca590cf859993cef1844d5e",
+      "actor_role": "anonymous",
+      "description": "GET /v1/health \u2192 200",
+      "url": "http://127.0.0.1:8765/v1/health"
+    },
+    {
+      "path": "API-001_AC02_rooms_without_key_exchange.json",
+      "case_id": "API-001",
+      "criterion_ids": [
+        "API-001-AC02"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "api_check.py/urllib",
+      "source": "tool",
+      "sha256": "22e011ede3a8e935bf68b344e645c3198cd47b06a9a84b64f9b44ae49fda2d2f",
+      "actor_role": "anonymous",
+      "description": "GET /v1/rooms \u2192 401",
+      "url": "http://127.0.0.1:8765/v1/rooms"
+    },
+    {
+      "path": "FUN-002_AC04_human_inbox_screenshot_01.png",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC04"
+      ],
+      "captured_at": "2026-12-08T10:52:21+01:00",
+      "tool": "human screenshot + redact_image.py",
+      "source": "human",
+      "sha256": "c167a593d9bfa0624cefc87148698f12c4808203ee581785ebe3a665bf01cad1",
+      "actor_role": "human-owner",
+      "description": "Inbox list supplied by the human owner",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "step": 6,
+      "redactions": [
+        "sign-in code line blacked out"
+      ]
+    }
+  ]
+}

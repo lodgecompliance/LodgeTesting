@@ -1,0 +1,66 @@
+{
+  "captured_at": "2026-12-08T10:52:21+01:00",
+  "page_url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+  "final_url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+  "main_document_status": 200,
+  "navigation_error": null,
+  "fresh_context": true,
+  "redaction": "sensitive headers, cookies, token-like query params and body fields replaced with [REDACTED]",
+  "requests": [
+    {
+      "t_ms": 328,
+      "method": "GET",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+      "resource_type": "document",
+      "status": 200,
+      "request_headers": {
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "connection": "keep-alive",
+        "host": "127.0.0.1:8765",
+        "sec-fetch-dest": "document",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none",
+        "sec-fetch-user": "?1",
+        "upgrade-insecure-requests": "1",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\""
+      },
+      "response_headers": {
+        "content-type": "text/html; charset=utf-8",
+        "date": "Tue, 08 Dec 2026 09:52:19 GMT",
+        "server": "BaseHTTP/0.6 Python/3.13.5",
+        "set-cookie": "[REDACTED]"
+      }
+    },
+    {
+      "t_ms": 633,
+      "method": "GET",
+      "url": "http://127.0.0.1:8765/v1/health",
+      "resource_type": "fetch",
+      "status": 200,
+      "request_headers": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate, br, zstd",
+        "connection": "keep-alive",
+        "host": "127.0.0.1:8765",
+        "referer": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "sec-ch-ua": "\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Linux\""
+      },
+      "response_headers": {
+        "content-type": "application/json",
+        "date": "Tue, 08 Dec 2026 09:52:19 GMT",
+        "server": "BaseHTTP/0.6 Python/3.13.5",
+        "set-cookie": "[REDACTED]"
+      }
+    }
+  ]
+}

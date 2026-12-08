@@ -1,0 +1,25 @@
+# Contributing
+
+Thanks for helping improve the framework.
+
+## Ground rules
+- **No real data.** Examples, tests and issues must use fictional apps and reserved domains (`*.example`, `example.com`). Never paste evidence from a real system, real customer names, emails, tokens or codes.
+- **Don't loosen guardrails casually.** PRs that weaken a guardrail (schema `const: true` fields, adapter checks, skill rules) need a written rationale and maintainer sign-off, and are called out in the changelog.
+- **Keep it vendor-neutral.** Skills must work with any agent system. Put provider-specific material in `integrations/`.
+- **Skill edits:** bump the skill's `Version` line and add a `CHANGELOG.md` entry.
+
+## Development
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r tools/requirements.txt && python -m playwright install chromium
+python -m pytest tools/tests -q
+python tools/validate.py examples/acme-bookings templates
+```
+
+## Pull requests
+1. One topic per PR. Include tests for tool changes.
+2. Update docs and templates if you change a schema. Schemas use JSON Schema draft 2020-12.
+3. Explain the outcome the change improves (Outcome Engineering principle 1).
+
+## Proposing method changes
+Open an issue labeled `method` describing the observation (evidence), the hypothesis, the proposed change, and how you'd validate it. That's the same shape as an improvement item.

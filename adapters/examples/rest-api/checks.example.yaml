@@ -1,0 +1,18 @@
+# Declarative API checks. Each produces raw request/response evidence (no verdicts).
+- case: API-001
+  ac: AC01
+  name: health
+  method: GET
+  path: /v1/health
+- case: API-001
+  ac: AC02
+  name: list_rooms_unauth
+  method: GET
+  path: /v1/rooms
+  note: "Expect 401 without API key (AC decides)"
+- case: API-001
+  ac: AC03
+  name: list_rooms_auth
+  method: GET
+  path: /v1/rooms
+  auth: true

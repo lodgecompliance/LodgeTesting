@@ -1,0 +1,1 @@
+run_id,date,type,suite,context_id,cases_versions,accounts_roles,intended_outcome,actual_outcome,tester_status,verifier_verdict,adjudicator_verdict,accepted_result,decision_path,canary_result,bug_ids,evidence_location,limitations

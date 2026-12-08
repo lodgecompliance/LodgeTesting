@@ -1,0 +1,37 @@
+id: API-001
+title: "Public API requires an API key for data endpoints"
+track: API
+area: "Public API"
+version: 1
+maturity: proven
+consecutive_agreeing_runs: 3
+is_canary: false
+source_context: "ACME-CTX-0001"
+context_steps: [5]
+why_it_matters: "Unauthenticated data access would expose bookings."
+intended_outcome: "Health is public; data endpoints reject requests without an API key."
+preconditions: []
+test_data: { fixture: "none", fresh_fixture_required: false, consumes_state: false }
+test_account_role: anonymous
+human_touchpoints: []
+steps:
+  - "GET /v1/health without key"
+  - "GET /v1/rooms without key"
+guardrail_level: read-only
+automation: http
+verification_method: "Recorded request/response JSON"
+cleanup: "None (read-only)"
+standards: ["OWASP API Security Top 10 2023: API2 Broken Authentication"]
+acceptance_criteria:
+  - id: API-001-AC01
+    text: "GET /v1/health returns HTTP 200 with JSON {\"status\": \"ok\"}."
+    check_type: mechanical
+    source_of_truth: api
+    evidence_required: ["request+response JSON"]
+    indeterminate_when: "No response captured."
+  - id: API-001-AC02
+    text: "GET /v1/rooms without an API key returns HTTP 401 and no room data."
+    check_type: mechanical
+    source_of_truth: api
+    evidence_required: ["request+response JSON"]
+    indeterminate_when: "Request was sent with a key, or no response captured."

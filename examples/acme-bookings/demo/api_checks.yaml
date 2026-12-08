@@ -1,0 +1,10 @@
+- case: API-001
+  ac: AC01
+  name: health
+  method: GET
+  path: /v1/health
+- case: API-001
+  ac: AC02
+  name: rooms_without_key
+  method: GET
+  path: /v1/rooms

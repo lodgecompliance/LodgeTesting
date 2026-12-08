@@ -1,0 +1,17 @@
+{
+  "captured_at": "2026-12-08T10:52:18+01:00",
+  "sql": "SELECT COUNT(*) AS emails_sent FROM email_outbox WHERE booking_ref = :booking_ref AND recipient LIKE 'qa+%'",
+  "params": {
+    "booking_ref": "AB-000124"
+  },
+  "columns": [
+    "emails_sent"
+  ],
+  "rows": [
+    [
+      1
+    ]
+  ],
+  "row_count": 1,
+  "truncated": false
+}

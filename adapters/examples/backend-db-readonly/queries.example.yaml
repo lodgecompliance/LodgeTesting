@@ -1,0 +1,8 @@
+# Read-only checks. Always filter to TEST fixtures (here: names starting with 'OE-TEST').
+- case: FUN-002
+  ac: AC02
+  name: outbox_count_for_test_booking
+  sql: >
+    SELECT COUNT(*) AS emails_sent FROM email_outbox
+    WHERE booking_ref = :booking_ref AND recipient LIKE 'qa+%'
+  params: { booking_ref: "AB-000123" }

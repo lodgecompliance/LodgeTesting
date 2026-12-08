@@ -1,0 +1,38 @@
+name: "Acme Bookings (web)"
+kind: web
+description: "Fictional booking SPA used in the examples."
+environments:
+  production:
+    base_url: "https://app.acme-bookings.example"
+    api_base_url: "https://api.acme-bookings.example"
+    in_scope_hosts: ["app.acme-bookings.example", "api.acme-bookings.example"]
+auth:
+  method: otp_email
+  login_url: "https://app.acme-bookings.example/login"
+  credential_ref: "env:ACME_{ROLE}_PASSWORD"
+  roles:
+    customer_test: { account_ref: "qa+customer@acme-bookings.example" }
+    staff_test:    { account_ref: "qa+staff@acme-bookings.example" }
+otp_handoff:
+  method: manual_prompt
+  store: false
+  timeout_seconds: 600
+  instructions: "Hidden terminal prompt to the human owner; code goes straight into the field."
+payments:
+  sandbox: true
+  sandbox_proof: ["url_contains:cs_test_", "text_contains:Test mode"]
+  test_card_ref: "processor test card"
+fixtures:
+  naming: "OE-TEST {run_id} {n}"
+  create:
+    booking: { how: "Customer UI → New booking → property 'OE-TEST Cabin'" }
+  cleanup:
+    booking: { how: "Staff UI → Bookings → filter 'OE-TEST' → Delete" }
+forbidden_data:
+  identifiers: ["Harbor View Resort LLC"]
+  patterns: ["\\bsk_live_[A-Za-z0-9]{8,}"]
+sends:
+  requires_approval: true
+  allowed_recipient_patterns: ["^qa\\+.*@acme-bookings\\.example$"]
+capture:
+  wait_for: "main"

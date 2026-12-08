@@ -1,0 +1,12 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "grader_role": "adjudicator",
+  "grader": "fresh-context-adjudicator",
+  "pass_label": "Adjudication 2026-12-08 (step 4)",
+  "graded_at": "2026-12-08T11:30:00+01:00",
+  "blind": true,
+  "scope_steps": [4],
+  "grades": [
+    {"criterion_id": "FUN-002-AC03", "step": 4, "verdict": "fail", "evidence": ["FUN-002_AC03_public_page_grep.json", "FUN-002_AC03_public_page_dom.html", "FUN-002_AC03_public_page_fullpage.png"], "notes": "forbid 'Upgrade to Plus' count 1 in rendered markup and visible text"}
+  ]
+}

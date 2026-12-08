@@ -1,0 +1,21 @@
+name: "Acme Bookings (public API)"
+kind: api
+environments:
+  production:
+    base_url: "https://api.acme-bookings.example"
+    in_scope_hosts: ["api.acme-bookings.example"]
+  local:
+    base_url: "http://127.0.0.1:8765"
+    in_scope_hosts: ["127.0.0.1"]
+auth:
+  method: api_key
+  credential_ref: "env:ACME_API_KEY"
+otp_handoff: { method: none, store: false }
+payments: { sandbox: true, sandbox_proof: ["text_contains:\"livemode\": false"] }
+fixtures:
+  create: { booking: { api: "POST /v1/bookings (state-changing; needs --allow-state-changing)" } }
+  cleanup: { booking: { api: "DELETE /v1/bookings/{id}" } }
+forbidden_data:
+  identifiers: ["Harbor View Resort LLC"]
+  patterns: ["\\bsk_live_[A-Za-z0-9]{8,}"]
+sends: { requires_approval: true, allowed_recipient_patterns: ["^qa\\+.*@acme-bookings\\.example$"] }
