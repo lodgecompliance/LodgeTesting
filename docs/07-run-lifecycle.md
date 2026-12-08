@@ -33,7 +33,7 @@ runs/
 3. **Execute.** One browser-driving session at a time. API checks can run with limited concurrency. Evidence goes to `EVID/` and the manifest. Each meaningful event is appended to the LOG as a numbered item.
 4. **Tester grading.** RPT section `## Tester verdicts v1`, per step and per AC, labeled *unverified*.
 5. **Hand-off.** Send the run ID, the EVID location, the VERIFIER location and the ACs. Exclude verdicts and TESTER/.
-6. **Verification.** VRF section `## Blind grading v1`, then the comparison.
+6. **Verification.** VRF section `## Blind grading v1`, then the comparison. Refresh the `CURRENT VERDICTS` table at the top of the VRF (`tools/current_verdicts.py --write`); dated sections stay as history.
 7. **Adjudication.** ADJ for splits only.
 8. **Indeterminate recovery.** Loop these until each step is resolved or explicitly accepted as indeterminate:
    - **Re-capture pass.** Same fixture and same state, with missing evidence collected. RPT section `## Re-capture YYYY-MM-DD`. The human approves it if it involves new state changes.

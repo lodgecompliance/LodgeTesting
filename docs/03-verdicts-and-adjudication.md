@@ -8,7 +8,7 @@
 | `fail` | Evidence shows the criterion was **not** met. |
 | `indeterminate` | The criterion can't be graded: evidence is missing, truncated, ambiguous or contaminated, or the step was never exercised. |
 
-**Indeterminate never counts as a pass.** A check that didn't run hasn't failed either. Record *why* every indeterminate happened (`reason` in `schemas/verdict.schema.json`), because the reason picks the recovery path:
+**Indeterminate never counts as a pass.** A check that didn't run hasn't failed either. A claim without evidence is `indeterminate`, not `fail`: only evidence of breakage is a `fail`. If a pending owner ruling blocks a step, grade it `indeterminate` with a note saying which ruling is awaited. Record *why* every indeterminate happened (`reason` in `schemas/verdict.schema.json`), because the reason picks the recovery path:
 
 | Indeterminate reason | Typical recovery |
 |---|---|

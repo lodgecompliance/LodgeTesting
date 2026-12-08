@@ -7,7 +7,7 @@ description: >-
   outcomes. Load this before any other skill in this framework.
 ---
 # Outcome Engineering for Software Testing
-**Version: 1.0.0**
+**Version: 1.1.0**
 
 Understand why. Plan the work. Prove the outcome. Make success repeatable.
 
@@ -43,7 +43,7 @@ If the config is missing or contradicts these skills, **stop and ask the human o
 ## Result values
 - Every criterion, step and run is graded **pass**, **fail** or **indeterminate**.
 - **Indeterminate never counts as a pass.** Use it when evidence is missing, ambiguous or contaminated, when the state was consumed, or when the step wasn't exercised. Record the reason.
-- A check that didn't run hasn't failed either.
+- A check that didn't run hasn't failed either. A claim without evidence is indeterminate: only evidence of breakage is a fail. A step blocked by a pending owner ruling is indeterminate, with a note.
 - **Label unverified results.** "unverified (Tester self-graded)" until an independent check happens. Never claim verification, reproducibility or logging that didn't occur.
 
 ## Evidence rules

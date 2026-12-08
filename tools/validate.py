@@ -28,6 +28,9 @@ SCHEMAS = {"config": "config.schema.json", "adapter": "adapter.schema.json", "te
            "run": "run.schema.json", "verdict": "verdict.schema.json", "bug": "bug.schema.json",
            "manifest": "evidence-manifest.schema.json"}
 TEXT_EXT = {".html", ".htm", ".json", ".txt", ".md", ".csv", ".log", ".xml", ".yaml", ".yml", ".har", ".eml"}
+# Evidence files that are empty or too small to be real captures (warning only).
+SMALL_BINARY_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf"}
+SMALL_BINARY_BYTES = 200
 # Always-on secret patterns for evidence text (redaction failures).
 SECRET_PATTERNS = [
     (re.compile(r"(?i)\bauthorization\"?\s*[:=]\s*\"?(bearer|basic)\s+(?!\[REDACTED\])[a-z0-9._~+/=-]{12,}"), "unredacted Authorization header"),
@@ -172,6 +175,11 @@ def check_evid(evid: Path, rep: Report, forbidden: dict | None, run_id: str | No
         rel = p.relative_to(evid).as_posix()
         if rel not in listed:
             rep.warn(evid, f"file not in manifest: {rel}")
+        size = p.stat().st_size
+        if size == 0:
+            rep.warn(evid, f"empty evidence file (0 bytes): {rel}")
+        elif p.suffix.lower() in SMALL_BINARY_EXT and size < SMALL_BINARY_BYTES:
+            rep.warn(evid, f"trivially small evidence file ({size} bytes): {rel}")
         if VERDICT_WORDS.search(p.stem):
             rep.warn(evid, f"verdict-like word in evidence file name (EVID must hold raw evidence only): {rel}")
         if p.suffix.lower() in TEXT_EXT:
@@ -185,6 +193,51 @@ def find_config(start: Path) -> Path | None:
             if (d / name).exists():
                 return d / name
     return None
+
+
+def find_cases_dir(run_dir: Path) -> Path | None:
+    """The case library next to the runs folder (<project>/cases), if there is one."""
+    for d in (run_dir.parent.parent / "cases", run_dir.parent / "cases"):
+        if d.is_dir():
+            return d
+    return None
+
+
+def check_evidence_coverage(run_dir: Path, run: dict, rep: Report):
+    """Warn for each acceptance criterion that names required evidence but has no manifest entry.
+
+    An entry matches by `criterion_ids`, or, if it names no criteria, by `step` when the run's step lists that criterion."""
+    cases_dir = find_cases_dir(run_dir)
+    mpath = run_dir / "EVID" / "manifest.json"
+    if not cases_dir or not mpath.exists():
+        return
+    try:
+        files = json.loads(mpath.read_text()).get("files", [])
+    except Exception:  # noqa: BLE001 - schema_check already reported it
+        return
+    steps_of: dict[str, set] = {}
+    for s in run.get("steps", []):
+        for c in s.get("criteria", []):
+            steps_of.setdefault(c, set()).add(s.get("n"))
+    for ref in run.get("cases", []):
+        cf = cases_dir / f"{ref['id']}.yaml"
+        if not cf.exists():
+            continue
+        try:
+            case = load(cf)
+            acs = case["acceptance_criteria"]
+        except Exception:  # noqa: BLE001
+            continue
+        for ac in acs:
+            if not ac.get("evidence_required"):
+                continue
+            aid = ac["id"]
+            hit = any(aid in (f.get("criterion_ids") or []) or
+                      (not f.get("criterion_ids") and f.get("step") in steps_of.get(aid, ()))
+                      for f in files)
+            if not hit:
+                rep.warn(mpath, f"{aid} requires evidence ({'; '.join(ac['evidence_required'])}) "
+                                f"but no manifest entry lists it (criterion_ids/step)")
 
 
 def check_run(run_dir: Path, rep: Report, forbidden: dict | None):
@@ -206,6 +259,15 @@ def check_run(run_dir: Path, rep: Report, forbidden: dict | None):
             rep.err(run_dir, f"missing {sub}/")
     run_cases = {c["id"] for c in (run or {}).get("cases", [])} if isinstance(run, dict) else None
     listed = check_evid(run_dir / "EVID", rep, forbidden, run_id, run_cases) if (run_dir / "EVID").is_dir() else set()
+
+    if isinstance(run, dict):
+        check_evidence_coverage(run_dir, run, rep)
+
+    vrf = run_dir / "VERIFIER" / "VRF.md"
+    if vrf.is_file():
+        import current_verdicts
+        if current_verdicts.is_stale(run_dir):
+            rep.warn(vrf, "CURRENT VERDICTS table is out of date; run: python tools/current_verdicts.py --write " + str(run_dir))
 
     for vf in sorted((run_dir / "VERIFIER").glob("verdicts*.json")) if (run_dir / "VERIFIER").is_dir() else []:
         _, v = schema_check(vf, "verdict", rep)

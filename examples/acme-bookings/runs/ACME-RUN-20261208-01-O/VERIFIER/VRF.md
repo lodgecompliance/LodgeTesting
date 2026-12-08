@@ -8,6 +8,23 @@
 | Manifest hash check | `validate.py EVID/`: 0 errors at every grading pass |
 | Rules applied | close-enough wording; greyed-out = disabled; forbidden strings in DOM = fail; wrong-context = indeterminate |
 
+<!-- CURRENT-VERDICTS:START -->
+## CURRENT VERDICTS (as of 2026-12-08T11:20:00+01:00)
+
+Latest Verifier grade per criterion, rebuilt from `verdicts*.json` by `tools/current_verdicts.py`. Accepted results after adjudication are in the Comparison section. The dated sections below are history; don't edit them.
+
+| AC / step | Verdict | Reason | Evidence | Graded in |
+|---|---|---|---|---|
+| API-001-AC01 | pass |  | API-001_AC01_health_exchange.json | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+| API-001-AC02 | pass |  | API-001_AC02_rooms_without_key_exchange.json | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+| FUN-001-AC01 | pass |  | FUN-001_AC01_booking_created_01.png | Blind grading v1 |
+| FUN-001-AC02 | pass |  | FUN-001_AC02_checkout_sandbox_01.png, FUN-001_AC02_booking_status_01.png | Blind grading v1 |
+| FUN-002-AC01 | pass |  | FUN-002_AC01_retest_send_toast_01.png | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+| FUN-002-AC02 | pass |  | FUN-002_AC02_outbox_count_retest_booking_query.json | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+| FUN-002-AC03 | pass |  | FUN-002_AC03_public_page_fullpage.png | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+| FUN-002-AC04 | indeterminate | needs_human_input | FUN-002_AC04_human_inbox_screenshot_01.png | Re-grade 2026-12-08 (step 3) + first grading (steps 4-6) |
+<!-- CURRENT-VERDICTS:END -->
+
 ## Blind grading v1 (2026-12-08T10:55+01:00, steps 1–3)
 | AC | Verdict | Indeterminate reason | Evidence cited | Notes |
 |---|---|---|---|---|

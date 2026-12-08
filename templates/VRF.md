@@ -8,6 +8,15 @@
 | Manifest hash check | (output of `validate.py EVID/`) |
 | Rules applied | from config `verifier_rules` |
 
+<!-- CURRENT-VERDICTS:START -->
+## CURRENT VERDICTS (as of n/a)
+
+Latest Verifier grade per criterion, rebuilt from `verdicts*.json` by `tools/current_verdicts.py`. Accepted results after adjudication are in the Comparison section. The dated sections below are history; don't edit them.
+
+| AC / step | Verdict | Reason | Evidence | Graded in |
+|---|---|---|---|---|
+<!-- CURRENT-VERDICTS:END -->
+
 ## Blind grading v1 (date)
 | AC | Verdict | Indeterminate reason | Evidence cited | Notes |
 |---|---|---|---|---|

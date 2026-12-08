@@ -6,7 +6,7 @@ A **Tester** designs and runs tests and saves raw evidence. A **Verifier** grade
 
 The method came out of running long, multi-step production test runs with two cooperating AI agents. This repo packages it so it doesn't depend on any one vendor: plain Markdown skills, YAML/JSON templates, JSON Schemas, an app-adapter spec, and small Python tools.
 
-> Status: v0.1.0, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+> Status: v0.2.0, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 

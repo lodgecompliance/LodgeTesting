@@ -7,7 +7,7 @@ description: >-
   fresh-context adjudicator.
 ---
 # Verify Test Run (Task mode, Verifier)
-**Version: 1.0.0**
+**Version: 1.1.0**
 
 Grade a run on your own from its acceptance criteria and raw evidence, try to disprove it, and settle disagreements through adjudication. Load `outcome-engineering-testing` first.
 
@@ -20,7 +20,7 @@ Grade a run on your own from its acceptance criteria and raw evidence, try to di
 
 ## 2. Grade each criterion
 6. For each AC, compare the text and its "indeterminate when" with evidence from the **named source of truth**.
-7. Grade **pass / fail / indeterminate**, citing the evidence file(s). Missing, truncated, mismatched, or unreadable-because-redacted evidence is **indeterminate**, never pass.
+7. Grade **pass / fail / indeterminate**, citing the evidence file(s). Missing, truncated, mismatched, or unreadable-because-redacted evidence is **indeterminate**, never pass. A claim without evidence is indeterminate, not fail: only evidence of breakage is a fail. If a pending owner ruling blocks a step, grade it indeterminate and note the ruling awaited.
 8. Apply the standard rules unless the config overrides them. The first two are **confirmed defaults**, confirmed directly by the human owner:
    - **close-enough wording passes**: case, punctuation and trivial wording differences match, as long as the meaning is the same
    - **a greyed-out control counts as disabled**
@@ -35,7 +35,7 @@ Grade a run on your own from its acceptance criteria and raw evidence, try to di
 11. Reproduce **read-only**, from the written repro steps alone, only within written authorization and the guardrails. If you can't reproduce, record "not reproduced" and what was missing. Make no state changes and run no active scanning.
 
 ## 5. Record
-12. Write `VERIFIER/VRF.md` (`templates/VRF.md`) under `## Blind grading v1`: grades per AC and per step, evidence cited, disproof attempts, limitations. Write `VERIFIER/verdicts.json` (`schemas/verdict.schema.json`).
+12. Write `VERIFIER/VRF.md` (`templates/VRF.md`) under `## Blind grading v1`: grades per AC and per step, evidence cited, disproof attempts, limitations. Write `VERIFIER/verdicts.json` (`schemas/verdict.schema.json`). Then refresh the `CURRENT VERDICTS` table at the top of the VRF with `python tools/current_verdicts.py --write <run dir>`. It rebuilds only that table from the latest `verdicts*.json` and never touches the dated sections.
 13. Fill the Verifier-only register columns.
 
 ## 6. Compare and adjudicate
