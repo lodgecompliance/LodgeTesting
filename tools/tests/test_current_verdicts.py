@@ -13,14 +13,54 @@ def test_example_block_is_current():
     assert r.returncode == 0, r.stdout
 
 
-def test_latest_grade_wins_and_only_verifier_grades_count(example_copy):
+def rows_of(stdout):
+    return {l.split("|")[1].strip(): [c.strip() for c in l.split("|")[2:-1]]
+            for l in stdout.splitlines() if l.startswith("| ") and "---" not in l and not l.startswith("| AC")}
+
+
+def test_final_result_and_source_per_criterion(example_copy):
     r = run_tool("current_verdicts.py", example_copy / "runs" / RUN_ID)
     assert r.returncode == 0
-    rows = {l.split("|")[1].strip(): l for l in r.stdout.splitlines() if l.startswith("| ") and "---" not in l}
-    assert "| pass |" in rows["FUN-002-AC01"]          # indeterminate in v1, pass in the re-grade
-    assert "| indeterminate |" in rows["FUN-002-AC04"]
-    assert "| pass |" in rows["FUN-002-AC03"]           # the Verifier's own grade, not the adjudicator's
-    assert "as of 2026-12-08T11:20:00+01:00" in r.stdout
+    rows = rows_of(r.stdout)
+    assert rows["FUN-002-AC03"][0] == "fail" and rows["FUN-002-AC03"][3] == "adjudicator"   # Verifier said pass; adjudicator wins
+    assert rows["FUN-002-AC01"][0] == "pass" and rows["FUN-002-AC01"][3] == "Tester = Verifier"   # latest Verifier grade
+    assert rows["FUN-002-AC04"][:2] == ["indeterminate", "needs_human_input"]
+    assert "| Source |" in r.stdout
+    assert "as of 2026-12-08T11:30:00+01:00" in r.stdout
+
+
+def _edit_run(run, fn):
+    p = run / "TESTER" / "run.json"
+    d = json.loads(p.read_text())
+    fn(d)
+    p.write_text(json.dumps(d))
+
+
+def test_split_without_adjudicator_shows_verifier_grade_flagged(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    (run / "VERIFIER" / "verdicts_adjudicator.json").unlink()
+    r = run_tool("current_verdicts.py", run)
+    row = rows_of(r.stdout)["FUN-002-AC03"]
+    assert row[0] == "pass" and "split with Tester, pending adjudication" in row[3]
+
+
+def test_no_tester_grade_falls_back_to_verifier(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    _edit_run(run, lambda d: d.update(steps=[]))
+    (run / "VERIFIER" / "verdicts_adjudicator.json").unlink()
+    row = rows_of(run_tool("current_verdicts.py", run).stdout)["FUN-002-AC03"]
+    assert row[0] == "pass" and row[3] == "Verifier (no Tester grade)"
+
+
+def test_three_way_split_is_indeterminate(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    def tester_says_indeterminate(d):
+        for s in d["steps"]:
+            if "FUN-002-AC03" in s.get("criteria", []):
+                s["tester_verdict"] = "indeterminate"     # Tester indeterminate, Verifier pass, adjudicator fail
+    _edit_run(run, tester_says_indeterminate)
+    row = rows_of(run_tool("current_verdicts.py", run).stdout)["FUN-002-AC03"]
+    assert row[:2] == ["indeterminate", "ambiguous_criterion"] and "three-way" in row[3]
 
 
 def test_write_replaces_only_the_block(example_copy):

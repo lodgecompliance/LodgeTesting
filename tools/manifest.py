@@ -37,6 +37,8 @@ def main(argv=None) -> int:
                                 redactions=args.redaction, pass_label=args.pass_label, url=args.url,
                                 step=args.step, tz=args.tz)
             print(f"added {e['path']} ({e['case_id']}, sha256 {e['sha256'][:12]}…)")
+        run_dir = (args.evid or args.files[0].parent).parent
+        print(f"next: write {run_dir / 'VERIFIER' / 'verdicts.json'}, then run `python tools/validate.py {run_dir}`")
         return 0
 
     man = load_manifest(args.evid)

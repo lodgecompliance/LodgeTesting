@@ -1,0 +1,21 @@
+# Smallest valid test case: required fields only. Copy to cases/<ID>.yaml and edit.
+# For every optional field, see test-case.yaml.
+id: FUN-001                     # <TRACK>-NNN; TRACK in DES|FUN|API|SEC|VAPT
+title: "Customer can see the booking confirmation page"
+track: FUN
+version: 1
+maturity: draft
+intended_outcome: "After checkout, a test customer sees a confirmation page with the booking reference."
+test_account_role: customer_test
+steps:
+  - "Sign in as customer_test"
+  - "Open the latest booking and capture the confirmation page"
+guardrail_level: read-only      # read-only | state-changing | destructive
+cleanup: "None (read-only)"
+acceptance_criteria:
+  - id: FUN-001-AC01
+    text: "The confirmation page shows the heading 'Booking confirmed'."
+    check_type: mechanical      # mechanical | judgment
+    source_of_truth: ui         # ui | api | db | log | email | scanner
+    evidence_required: ["full-page screenshot"]
+    indeterminate_when: "Page not captured after load, or captured with a different account or booking."

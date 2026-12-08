@@ -142,6 +142,7 @@ def main(argv=None) -> int:
 
     print(run_id)
     print(f"created {run_dir}")
+    print(f"next: save evidence in {run_dir / 'EVID'}, then run `python tools/manifest.py add <file>`")
     return 0
 
 

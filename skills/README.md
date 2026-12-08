@@ -9,13 +9,15 @@ description: Use when ...
 ---
 ```
 
-| Skill | Who | Mode |
-|---|---|---|
-| [`outcome-engineering-testing`](outcome-engineering-testing/SKILL.md) | everyone, loaded first | shared method |
-| [`design-test-case`](design-test-case/SKILL.md) | Tester | Capability |
-| [`run-test`](run-test/SKILL.md) | Tester | Task |
-| [`verify-test-run`](verify-test-run/SKILL.md) | Verifier (+ Adjudicator) | Task |
-| [`investigate-finding`](investigate-finding/SKILL.md) | Tester or a separate auditor | Audit |
+| Skill | Who | Mode | Core / Add later |
+|---|---|---|---|
+| [`outcome-engineering-testing`](outcome-engineering-testing/SKILL.md) | everyone, loaded first | shared method | Add later |
+| [`design-test-case`](design-test-case/SKILL.md) | Tester | Capability | Add later |
+| [`run-test`](run-test/SKILL.md) | Tester | Task | **Core** |
+| [`verify-test-run`](verify-test-run/SKILL.md) | Verifier (+ Adjudicator) | Task | **Core** |
+| [`investigate-finding`](investigate-finding/SKILL.md) | Tester or a separate auditor | Audit | Add later |
+
+**Core** skills are all a first verdict needs. The others add test-case design, audits and the shared method detail; load them when you want them.
 
 ## Loading them in different systems
 

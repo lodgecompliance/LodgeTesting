@@ -32,7 +32,7 @@ result = run_loop(Path("runs/OE-RUN-20270102-01-O"), Path("cases"), Path("oe.con
                   verifier_llm=make_llm("model-a"), adjudicator_llm=make_llm("model-b"))
 ```
 
-Tip: using a **different model or provider** for the Verifier and Adjudicator than for the Tester reduces shared blind spots.
+Independence: use a **different model or provider** for the Verifier and Adjudicator than for the Tester, so they don't share blind spots (see [Independence in docs/02](../../docs/02-roles.md#independence-and-maker-checker)).
 
 ## Tester side
 The Tester is an agent loop with tools: browser (Playwright), `capture_spa.py`, `api_check.py`, `db_readonly_check.py`, `redact_image.py` and `manifest.py`, plus the adapter's guardrail hooks. Write tool functions that call the adapter first:

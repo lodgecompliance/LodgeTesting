@@ -7,7 +7,7 @@ description: >-
   API, security/VAPT) for the test library.
 ---
 # Design Test Case (Capability mode, Tester)
-**Version: 1.0.0**
+**Version: 1.1.0**
 
 Turn context into reusable test cases with clear outcomes and acceptance criteria that a script could check. Load `outcome-engineering-testing` first.
 
@@ -42,7 +42,7 @@ Turn context into reusable test cases with clear outcomes and acceptance criteri
    - text
    - `check_type` (`mechanical` / `judgment`)
    - **source of truth** (`ui`, `api`, `db`, `log`, `email`, `scanner`)
-   - **evidence required**
+   - **evidence required**: prefer a system-generated record (API response, DB query, log line); ask for a screenshot only when the visual itself is the source of truth
    - **indeterminate when**
    - optional `expect` and `forbid` string lists
 12. If a criterion needs opinion (visual polish, tone), mark it `judgment` and split out the mechanical part where you can. Judgment ACs get watched for disagreements.

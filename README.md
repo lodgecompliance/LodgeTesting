@@ -4,9 +4,9 @@ An open-source framework for the **Outcome Engineering** testing method: two-age
 
 A **Tester** designs and runs tests and saves raw evidence. A **Verifier** grades the same run on its own, from the acceptance criteria and evidence only, without seeing the Tester's verdict. When they disagree, a fresh-context **Adjudicator** breaks the tie. A **Human owner** sets the guardrails, supplies one-time codes, and approves anything that leaves the sandbox.
 
-The method came out of running long, multi-step production test runs with two cooperating AI agents. This repo packages it so it doesn't depend on any one vendor: plain Markdown skills, YAML/JSON templates, JSON Schemas, an app-adapter spec, and small Python tools.
+The method came out of running long, multi-step production test runs with two cooperating AI agents. This repo packages it so it doesn't depend on any one vendor: plain Markdown skills, YAML/JSON templates, JSON Schemas, an app-adapter spec, and small Python tools. Its terms map onto the standard test vocabulary (ISO/IEC/IEEE 29119, ISTQB); see the "Standard term" column of the [glossary](docs/09-glossary.md).
 
-> Status: v0.2.0, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+> Status: v0.3.0, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 
@@ -24,18 +24,51 @@ The method came out of running long, multi-step production test runs with two co
 
 ## What's in the box
 
+**Core** is all you need for a first verdict. **Add later** parts are there when you need them; ignore them until then.
+
+| Part | What it is | |
+|---|---|---|
+| `docs/` 01, 03, 04 | The method: overview, verdicts and adjudication, evidence standards | Core |
+| `skills/run-test`, `skills/verify-test-run` | The Tester and Verifier procedures | Core |
+| `tools/` `validate.py`, `new_run.py`, `manifest.py` | Check files, scaffold a run, hash evidence | Core |
+| `templates/` | Test case (`test-case.min.yaml` is the smallest), PLAN, RPT, LOG, VRF, ADJ, bug report, registers | Core: the test case and run files. Add later: the rest |
+| `docs/` 02, 05-09 | Roles, guardrails, severity and alerting, run lifecycle, storage backends, glossary | Add later |
+| `skills/` the other three | The shared method, design test cases, investigate findings | Add later |
+| `tools/` the other scripts | `capture_spa.py`, `redact_image.py`, `current_verdicts.py`, `export_junit.py`, `alert.py`, `set_copyright.py` | Add later |
+| `schemas/` | JSON Schema for config, test case, run, verdict, bug, manifest, adapter (used by `validate.py`) | Core, behind the scenes |
+| `adapters/` | App-adapter spec + examples: web (Playwright), REST API, read-only DB check | Add later |
+| `examples/` | "Acme Bookings": a fictional app with config, 3 test cases, and a completed run | Add later: read it to see a full run |
+| `integrations/` | Plain Python, Claude, OpenAI Agents SDK, LangGraph, CrewAI, CI (GitHub Actions) | Add later |
+
+## Smallest possible run
+
+Five commands, no config file, no adapter. Evidence is whatever file proves the check (a screenshot, an API response, a log excerpt).
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install -r tools/requirements.txt
+mkdir -p my-testing/cases && cp templates/test-case.min.yaml my-testing/cases/FUN-001.yaml   # then edit it
+python tools/new_run.py --root my-testing/runs --cases-dir my-testing/cases --cases FUN-001  # prints the RUN_ID
+python tools/manifest.py add my-testing/runs/<RUN_ID>/EVID/FUN-001_AC01_confirmation.png     # after saving it there
+python tools/validate.py my-testing/runs/<RUN_ID>                                           # after writing the verdict file
 ```
-docs/          The method: overview, roles, verdicts & adjudication, evidence, guardrails,
-               severity & alerting, run lifecycle, storage backends, glossary
-skills/        Agent-agnostic skills (SKILL.md front matter, so Claude Agent Skills can load them as-is)
-templates/     Test case, context, PLAN, RPT, LOG, VRF, ADJ, bug report, registers (CSV), oe.config.yaml
-schemas/       JSON Schema (draft 2020-12): config, test case, run, verdict, bug, evidence manifest, adapter
-adapters/      App-adapter spec + examples: web (Playwright), REST API, read-only DB check
-tools/         capture_spa.py, redact_image.py, validate.py, new_run.py, manifest.py (+ pytest suite)
-examples/      "Acme Bookings": a fictional app with config, 3 test cases, and a completed run
-integrations/  Running Tester + Verifier with plain Python, Claude, OpenAI Agents SDK, LangGraph,
-               CrewAI, and CI (GitHub Actions)
+
+The verdict file is `my-testing/runs/<RUN_ID>/VERIFIER/verdicts.json`:
+
+```json
+{
+  "run_id": "<RUN_ID>",
+  "grader_role": "verifier",
+  "grader": "your name or agent",
+  "pass_label": "First grading",
+  "graded_at": "2027-01-15T10:00:00+00:00",
+  "blind": true,
+  "grades": [
+    { "criterion_id": "FUN-001-AC01", "verdict": "pass", "evidence": ["FUN-001_AC01_confirmation.png"] }
+  ]
+}
 ```
+
+A verdict is `pass`, `fail` or `indeterminate` (add `"reason": "evidence_missing"` or another reason from [docs/03](docs/03-verdicts-and-adjudication.md)). A `pass` must cite evidence.
 
 ## Quick start (10 minutes)
 
@@ -48,17 +81,17 @@ python -m playwright install chromium        # only needed for capture_spa.py
 # 1. Check the bundled example passes validation
 python tools/validate.py examples/acme-bookings
 
-# 2. Copy the config template and describe YOUR app
+# 2. OPTIONAL, when you add agents or guardrails: copy the config template and describe YOUR app.
+#    A first verdict needs neither the config nor an adapter (see "Smallest possible run").
 mkdir -p my-testing && cp templates/oe.config.yaml my-testing/oe.config.yaml
-$EDITOR my-testing/oe.config.yaml           # app, environments, test-account policy, guardrails, storage, alerts
+$EDITOR my-testing/oe.config.yaml           # app, environments, test-account policy, guardrails, storage
 
 # 3. Write a test case (or have your Tester agent do it with skills/design-test-case)
 mkdir -p my-testing/cases && cp templates/test-case.yaml my-testing/cases/FUN-001.yaml
 python tools/validate.py my-testing/cases/FUN-001.yaml
 
-# 4. Scaffold a run
-python tools/new_run.py --root my-testing/runs --config my-testing/oe.config.yaml \
-       --cases FUN-001 --type O
+# 4. Scaffold a run (add --config my-testing/oe.config.yaml if you made one)
+python tools/new_run.py --root my-testing/runs --cases-dir my-testing/cases --cases FUN-001 --type O
 
 # 5. Capture evidence for a web page (example)
 python tools/capture_spa.py https://example.com --out my-testing/runs/<RUN_ID>/EVID \
@@ -92,7 +125,7 @@ Then load the skills into your agent system. See [integrations/](integrations/RE
 
 ## Plugging in your application
 
-Write an `adapter.yaml` ([spec](adapters/SPEC.md)) that tells agents and tools:
+Optional for a first run. When you want agents to sign in, handle one-time codes or clean up fixtures, write an `adapter.yaml` ([spec](adapters/SPEC.md)) that tells agents and tools:
 
 - base URLs per environment and which hosts are in scope
 - how test accounts sign in (password from a vault, SSO test tenant, API key, magic link)

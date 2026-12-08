@@ -31,6 +31,12 @@ Four roles. One entity must never hold both **Tester** and **Verifier** for the 
 - Gives rulings that set grading policy. Rulings are written into the config's `verifier_rules` so both agents apply them the same way. The two built-in defaults "close-enough wording passes" and "greyed-out counts as disabled" were **confirmed directly by the human owner** (`source: confirmed_default`).
 - A ruling counts only if the human actually gave it. If one agent relays a new ruling to another, it's recorded as `relayed_unconfirmed` until the human confirms it. That doesn't affect the confirmed defaults.
 
+## Independence and maker-checker
+
+A checker must not approve its own work. This is the maker-checker (four-eyes) principle from finance, and the independence requirement of IEEE 1012 (verification and validation), which asks for independence in technical, managerial and financial terms. Here that means the Verifier is never the Tester, and grades from `EVID/` alone, without opening `TESTER/` first.
+
+Independence is stronger when the two use **different models or providers**, because a model shares its blind spots and biases with itself. Using a panel of models from different families agreed better with human judgments, and showed less intra-model bias, than a single large judge ([Verga et al., 2024, arXiv 2404.18796](https://arxiv.org/abs/2404.18796)). So we recommend a different model or provider for the Verifier (and the Adjudicator) than for the Tester. It is a recommendation, not a requirement.
+
 ## Separation matrix
 
 | Artifact | Tester | Verifier | Adjudicator | Human |

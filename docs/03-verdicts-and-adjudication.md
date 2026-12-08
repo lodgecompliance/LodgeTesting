@@ -58,3 +58,18 @@ After a re-capture or re-test, the Verifier re-grades in a **new dated section**
 
 ## Canary accuracy
 Canary cases have a known answer, known-pass or planted-flaw, stored only in the Tester's canary key. After the VRF is written, the Tester compares and records `canary_result` (`correct` / `incorrect`). If accuracy drops below the config threshold, open an `investigate-finding` item for the Verifier setup.
+
+## Exporting results as JUnit XML
+`tools/export_junit.py RUN_DIR [--indeterminate-as error|skipped] [-o FILE]` writes the run's **final** results (the same ones as the `CURRENT VERDICTS` table: adjudicator's grade, else the agreed Tester/Verifier grade, else the Verifier's grade flagged as a split) as JUnit XML, so any CI system can show them.
+
+| Here | JUnit XML |
+|---|---|
+| Run | `<testsuite name="RUN_ID">`, with `tests`, `failures`, `errors`, `skipped` and a `timestamp` |
+| Case | `classname` of the testcase |
+| Acceptance criterion | one `<testcase name="CASE-ACnn">` |
+| `pass` | `<testcase>` with no child element |
+| `fail` | `<failure type="fail" message="…">` |
+| `indeterminate` | `<error type="indeterminate" message="reason; notes">` by default, or `<skipped message="…">` with `--indeterminate-as skipped` |
+| Evidence files | `[[ATTACHMENT\|EVID/<file>]]` lines in `<system-out>`, plus where the final result came from |
+
+JUnit has no "inconclusive". Most tools that need one map it to *skipped*; the default here is `error` so a CI gate that fails on errors keeps "indeterminate is never a pass". With `skipped` it shows as neutral or green in most CI systems, so choose that on purpose. The `[[ATTACHMENT|…]]` line is a convention several CI systems read, not part of the JUnit schema. Criteria that were never graded are not exported.

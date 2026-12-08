@@ -1,15 +1,16 @@
 # oe.config.yaml: project testing config (schema: schemas/config.schema.json)
+# OPTIONAL for a first run: you only need this file when you add agents or guardrails
+# (tools read it only through --config). Active keys below are the required ones;
+# every "#" block is optional. Uncomment a block when you need it.
 # Project-specific values live ONLY here and in the adapter, never in skills.
 # Never put passwords, API keys, webhook URLs or OTPs in this file. Reference
 # vault paths or environment-variable NAMES instead.
-version: "1.0"
 project: "Your App QA"
 timezone: "UTC"                      # IANA zone; all timestamps carry an offset
 
 app:
   name: "Your App"
-  adapter: "./adapter.yaml"          # see adapters/SPEC.md
-  description: "One line about what the app does and who uses it."
+  adapter: "./adapter.yaml"          # see adapters/SPEC.md (not needed for a first verdict)
 
 environments:
   production:
@@ -21,12 +22,6 @@ environments:
     in_scope_hosts: ["staging.example.com"]
     production: false
 
-roles:
-  tester: "tester-agent"             # agent or person name
-  verifier: "verifier-agent"         # must differ from tester
-  adjudicator: "fresh-context-adjudicator"
-  human_owner: "qa-owner"
-
 test_accounts:
   # Only accounts matching these patterns may be used. Example: plus-addressed test inboxes.
   allowed_patterns:
@@ -34,22 +29,13 @@ test_accounts:
   credential_source: "vault://qa/your-app/{role}"   # or env:YOURAPP_{ROLE}_PASSWORD
   roles:
     customer_test: { account_ref: "qa+customer@example.com", description: "Customer persona" }
-    staff_test:    { account_ref: "qa+staff@example.com",    description: "Staff persona" }
   # Human-authorized exceptions, e.g. a non-test staff login for steps the app
   # blocks test accounts from. The DATA must still be test data.
-  exceptions: []
+  # exceptions:
   #  - account_ref: "named staff login"
   #    allowed_for: "Send step on test records only (context steps 5-6)"
   #    approved_by: "qa-owner, 2026-01-10"
   #    data_rule: "Recipient must be the test record's test inbox"
-
-forbidden_data:
-  # Real customers, tenants or records the agents must never open, change or send.
-  identifiers: ["Real Customer Inc", "Production Tenant 1"]
-  patterns:                           # regexes scanned in text evidence by validate.py --scan
-    - "\\bsk_live_[A-Za-z0-9]{8,}"      # live payment keys
-    - "(?i)bearer\\s+[a-z0-9._-]{20,}"  # unredacted bearer tokens
-  notes: "Anything not created by a test account is real data."
 
 guardrails:
   test_data_only: true
@@ -57,48 +43,67 @@ guardrails:
   sandbox_payments_only: true
   send_requires_approval: true        # the human approves every outbound send, naming the recipient
   cleanup_list_required: true
-  approved_send_recipients: ["qa+customer@example.com"]
-  destructive_requires_authorization: true
-  one_browser_session_at_a_time: true
-  extra: []
-
-stop_conditions:
-  - "Unexpected exposure of customer or personal data"
-  - "Error spike or production outage symptom"
-  - "Account lockout or rate-limit ban"
-  - "State change outside the test fixture"
-  - "Payment flow without sandbox proof"
-  - "A send about to go to an unapproved recipient"
-  - "Human owner says stop"
-
-rate_limits: { max_requests_per_minute: 30, max_concurrent_api_checks: 2 }
-time_window: "any"                    # e.g. "Mon-Fri 09:00-17:00"
-maturity_threshold: 3
-
-canary:
-  key_location: "private://tester-only/canary-key.csv"   # never readable by the Verifier
-  accuracy_threshold: 0.9
-
-verifier_rules:
-  # Confirmed defaults: confirmed directly by the human owner. Configurable: override or disable here.
-  - { rule: "Close-enough wording passes (case, punctuation, trivial wording); different meaning does not.", source: confirmed_default, enabled: true }
-  - { rule: "A greyed-out control counts as disabled.", source: confirmed_default, enabled: true }
-  - { rule: "Forbidden strings found in the rendered DOM mean fail.", source: default }
-  - { rule: "Evidence from another run, account, fixture or captured before completion is indeterminate.", source: default }
-
-alerts:
-  severities: ["P1"]                  # plus CVSS >= 9.0
-  guardrail_events: true
-  channels:
-    - { name: "qa-alerts", type: webhook, target_env: "OE_ALERT_WEBHOOK_URL", detail: full }
-    - { name: "dev-team",  type: webhook, target_env: "OE_DEV_WEBHOOK_URL",   detail: minimal }
+  # approved_send_recipients: ["qa+customer@example.com"]
+  # destructive_requires_authorization: true
+  # one_browser_session_at_a_time: true
+  # extra: []
 
 storage:
   backend: local                      # local | git | s3 | gdrive | notion
   library: "./cases"
   runs: "./runs"
   registers: "./registers"
-  retention_days: 365
+  # retention_days: 365
 
 naming:
   prefix: "OE"                        # OE-RUN-..., OE-BUG-..., OE-IMP-..., OE-CTX-...
+
+# ---- Optional blocks: uncomment when you need them ----
+
+# version: "1.0"
+
+# roles:
+#   tester: "tester-agent"            # agent or person name
+#   verifier: "verifier-agent"        # must differ from tester
+#   adjudicator: "fresh-context-adjudicator"
+#   human_owner: "qa-owner"
+
+# Recommended once you test an environment that holds real customer data:
+# forbidden_data:
+#   # Real customers, tenants or records the agents must never open, change or send.
+#   identifiers: ["Real Customer Inc", "Production Tenant 1"]
+#   patterns:                         # regexes scanned in text evidence by validate.py --scan
+#     - "\\bsk_live_[A-Za-z0-9]{8,}"      # live payment keys
+#     - "(?i)bearer\\s+[a-z0-9._-]{20,}"  # unredacted bearer tokens
+#   notes: "Anything not created by a test account is real data."
+
+# stop_conditions:
+#   - "Unexpected exposure of customer or personal data"
+#   - "Error spike or production outage symptom"
+#   - "Account lockout or rate-limit ban"
+#   - "State change outside the test fixture"
+#   - "Payment flow without sandbox proof"
+#   - "A send about to go to an unapproved recipient"
+#   - "Human owner says stop"
+
+# rate_limits: { max_requests_per_minute: 30, max_concurrent_api_checks: 2 }
+# time_window: "any"                  # e.g. "Mon-Fri 09:00-17:00"
+# maturity_threshold: 3
+
+# canary:
+#   key_location: "private://tester-only/canary-key.csv"   # never readable by the Verifier
+#   accuracy_threshold: 0.9
+
+# verifier_rules:                     # the built-in defaults apply without this block (docs/03)
+#   # Confirmed defaults: confirmed directly by the human owner. Configurable: override or disable here.
+#   - { rule: "Close-enough wording passes (case, punctuation, trivial wording); different meaning does not.", source: confirmed_default, enabled: true }
+#   - { rule: "A greyed-out control counts as disabled.", source: confirmed_default, enabled: true }
+#   - { rule: "Forbidden strings found in the rendered DOM mean fail.", source: default }
+#   - { rule: "Evidence from another run, account, fixture or captured before completion is indeterminate.", source: default }
+
+# alerts:
+#   severities: ["P1"]                # plus CVSS >= 9.0
+#   guardrail_events: true
+#   channels:
+#     - { name: "qa-alerts", type: webhook, target_env: "OE_ALERT_WEBHOOK_URL", detail: full }
+#     - { name: "dev-team",  type: webhook, target_env: "OE_DEV_WEBHOOK_URL",   detail: minimal }

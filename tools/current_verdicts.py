@@ -5,50 +5,42 @@
   current_verdicts.py RUN_DIR --write    # (re)write ONLY the block between the CURRENT-VERDICTS markers
   current_verdicts.py RUN_DIR --check    # exit 1 if the block in VRF.md is missing or out of date
 
-One row per acceptance criterion (or step): the Verifier's latest grade from VERIFIER/verdicts*.json,
-newest `graded_at` wins. The dated sections of the VRF below the block are history and are never touched.
+One row per acceptance criterion (or step) with its FINAL result and where it came from: the adjudicator's
+grade if there is one, else the grade the Tester and Verifier agree on, else the Verifier's grade flagged as
+a split pending adjudication (see final_results.py). Newest `graded_at` wins within each role.
+The dated sections of the VRF below the block are history and are never touched.
+Run it after the comparison step: it reads the Tester's step grades from TESTER/run.json.
 If VRF.md has no markers yet, --write inserts the block before its first "## " heading.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from final_results import final_results  # noqa: E402
+
 START = "<!-- CURRENT-VERDICTS:START -->"
 END = "<!-- CURRENT-VERDICTS:END -->"
+NOTE = ("Final result per criterion: the adjudicator's grade if there is one, else the grade Tester and Verifier agree on, "
+        "else the Verifier's grade marked as a split pending adjudication. Rebuilt by `tools/current_verdicts.py`. "
+        "The dated sections below are history; don't edit them.")
 
 
 def latest_grades(run_dir: Path) -> tuple[str, list[dict]]:
-    """Return (as_of, rows). The latest Verifier grade per criterion/step wins."""
-    files = []
-    for f in sorted((run_dir / "VERIFIER").glob("verdicts*.json")):
-        try:
-            v = json.loads(f.read_text())
-        except Exception:  # noqa: BLE001 - validate.py reports unparsable files
-            continue
-        if isinstance(v, dict) and v.get("grader_role") == "verifier":
-            files.append(v)
-    files.sort(key=lambda v: v.get("graded_at", ""))
-    best: dict[str, dict] = {}
-    for v in files:
-        for g in v.get("grades", []):
-            key = g.get("criterion_id") or f"step {g.get('step')}"
-            best[key] = {**g, "key": key, "pass_label": v.get("pass_label", "")}
-    as_of = files[-1].get("graded_at", "") if files else ""
-    return as_of, [best[k] for k in sorted(best)]
+    """Return (as_of, rows) with the final result per criterion."""
+    return final_results(run_dir)
 
 
 def build_block(run_dir: Path) -> str:
     as_of, rows = latest_grades(run_dir)
     lines = [START, f"## CURRENT VERDICTS (as of {as_of or 'n/a'})", "",
-             "Latest Verifier grade per criterion, rebuilt from `verdicts*.json` by `tools/current_verdicts.py`. "
-             "Accepted results after adjudication are in the Comparison section. The dated sections below are history; don't edit them.", "",
-             "| AC / step | Verdict | Reason | Evidence | Graded in |", "|---|---|---|---|---|"]
+             NOTE, "",
+             "| AC / step | Final verdict | Reason | Evidence | Source | Graded in |", "|---|---|---|---|---|---|"]
     for g in rows:
         ev = ", ".join(g.get("evidence") or []) or "–"
-        lines.append(f"| {g['key']} | {g['verdict']} | {g.get('reason') or ''} | {ev} | {g['pass_label']} |")
+        lines.append(f"| {g['key']} | {g['verdict']} | {g['reason']} | {ev} | {g['source']} | {g['pass_label']} |")
     lines.append(END)
     return "\n".join(lines)
 

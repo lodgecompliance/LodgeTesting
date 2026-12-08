@@ -7,7 +7,7 @@ description: >-
   Verifier.
 ---
 # Run Test (Task mode, Tester)
-**Version: 1.0.0**
+**Version: 1.1.0**
 
 Run cases from the library, capture raw evidence, grade each criterion, log everything, and hand off to the Verifier **without** your verdict. Load `outcome-engineering-testing` first.
 
@@ -34,7 +34,7 @@ Run cases from the library, capture raw evidence, grade each criterion, log ever
 
 ## 4. Execute
 13. Run each step within its guardrail level. Use **one browser-driving session at a time**. API checks may use limited concurrency.
-14. **Evidence:** raw only, in `EVID/`, named `<CASE>[_<ACnn>][_qualifier]_<what>_<nn>.<ext>`, with no verdict words. For SPA pages, run `tools/capture_spa.py` with the AC's `expect`/`forbid` strings. Redact images with `tools/redact_image.py`. Add every file to the manifest (`tools/manifest.py add`).
+14. **Evidence:** proportionate: prefer a system-generated record (API response, DB query, log line) over a screenshot, and screenshot when the visual itself is the source of truth. Raw only, in `EVID/`, named `<CASE>[_<ACnn>][_qualifier]_<what>_<nn>.<ext>`, with no verdict words. For SPA pages, run `tools/capture_spa.py` with the AC's `expect`/`forbid` strings. Redact images with `tools/redact_image.py`. Add every file to the manifest (`tools/manifest.py add`).
 15. **OTP:** request the code from the human through the handoff hook, enter it, then forget it. Never write it to the LOG, RPT, memory, a commit or chat. Black it out if it appears in a screenshot.
 16. **Fixtures:** record every artifact you create (record IDs, public links, sent status) in the LOG's cleanup list right away.
 17. **LOG:** append numbered items with the time (owner's time zone, with offset), account role, action, interventions, approvals received (who and what, never codes), stop events and cleanup.

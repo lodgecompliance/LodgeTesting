@@ -11,10 +11,10 @@
 <!-- CURRENT-VERDICTS:START -->
 ## CURRENT VERDICTS (as of n/a)
 
-Latest Verifier grade per criterion, rebuilt from `verdicts*.json` by `tools/current_verdicts.py`. Accepted results after adjudication are in the Comparison section. The dated sections below are history; don't edit them.
+Final result per criterion: the adjudicator's grade if there is one, else the grade Tester and Verifier agree on, else the Verifier's grade marked as a split pending adjudication. Rebuilt by `tools/current_verdicts.py`. The dated sections below are history; don't edit them.
 
-| AC / step | Verdict | Reason | Evidence | Graded in |
-|---|---|---|---|---|
+| AC / step | Final verdict | Reason | Evidence | Source | Graded in |
+|---|---|---|---|---|---|
 <!-- CURRENT-VERDICTS:END -->
 
 ## Blind grading v1 (date)

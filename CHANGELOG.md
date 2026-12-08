@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+Simplicity
+- README: new **Smallest possible run** section (five commands, no config, no adapter) and a Core / Add later table. New `templates/test-case.min.yaml` (required fields only). Copying `oe.config.yaml` is now optional in the quickstart, `templates/README.md` and `integrations/README.md`. Every part is labeled **Core** or **Add later** in the README and the `docs/`, `skills/` and `tools/` READMEs.
+- `templates/test-case.yaml` and `templates/oe.config.yaml`: required keys active, optional blocks commented out. Both still validate.
+- `new_run.py` and `manifest.py add` print a one-line next step. `validate.py` no longer warns per criterion about missing evidence on a run whose manifest is still empty (still warns once something is captured).
+Interoperability
+- New `tools/export_junit.py`: JUnit XML of a run's final results (one test case per criterion, evidence as `[[ATTACHMENT|path]]` lines, `--indeterminate-as error|skipped`). Documented in `tools/README.md`, `integrations/ci` (README and `scheduled-suite.yml`) and `docs/03` (mapping table).
+- `docs/09-glossary.md`: "Standard term" column (ISO/IEC/IEEE 29119-3, ISTQB, IEEE 1012), marked approximate.
+- `docs/04`, `run-test` (1.1.0) and `design-test-case` (1.1.0): evidence proportionality. Prefer system-generated records, screenshot when the visual is the source of truth.
+- `docs/02-roles.md`: Independence and maker-checker paragraph (IEEE 1012, arXiv 2404.18796) recommending a different model or provider for the Verifier. One line in `integrations/plain-python/README.md`.
+Fix
+- `CURRENT VERDICTS` now shows the **final** result per criterion and its source (adjudicator; Tester = Verifier; Verifier, split pending adjudication; Verifier, no Tester grade) instead of the Verifier's own grade. A three-way split shows as `indeterminate` (`ambiguous_criterion`), as in `docs/03`. The logic lives in the new `tools/final_results.py`, shared with `export_junit.py`. The Acme example block is regenerated. `verify-test-run` (1.2.0) now refreshes the table after comparison and adjudication, because it reads `TESTER/run.json`.
+- `verdict.schema.json` is unchanged. No new required fields anywhere.
+- README status is v0.3.0.
+
 ## 0.2.0 (2026-12-08)
 - **Rule:** a claim without evidence is `indeterminate`; only evidence of breakage is a `fail`. A step blocked by a pending owner ruling is graded `indeterminate` with a note. Stated in `docs/03`, `verify-test-run` (1.1.0) and `outcome-engineering-testing` (1.1.0). No schema changes.
 - `validate.py` now **warns** (never errors) on empty or trivially small evidence files, and on acceptance criteria whose `evidence_required` has no matching manifest entry (`criterion_ids`, or `step`).

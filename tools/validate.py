@@ -215,6 +215,8 @@ def check_evidence_coverage(run_dir: Path, run: dict, rep: Report):
         files = json.loads(mpath.read_text()).get("files", [])
     except Exception:  # noqa: BLE001 - schema_check already reported it
         return
+    if not files:   # nothing captured yet (fresh run): no per-criterion noise
+        return
     steps_of: dict[str, set] = {}
     for s in run.get("steps", []):
         for c in s.get("criteria", []):

@@ -11,7 +11,7 @@ Evidence is what lets someone who wasn't there grade the run. If the Verifier ca
    - `API-003_AC01_get_booking_response.json`
    - Avoid words like `pass`, `fail`, `ok`, `broken` and `bug` in names (`validate.py` warns on them).
 3. **Manifest.** `EVID/manifest.json` (see `schemas/evidence-manifest.schema.json`) lists every file with its case and criterion IDs, a capture timestamp with UTC offset, the actor or account role, the tool, a SHA-256 hash, and redaction notes. `tools/capture_spa.py` and `tools/manifest.py` keep it updated, and `tools/validate.py` checks the hashes.
-4. **Strongest source of truth.** Use the one the AC names: UI state, API response, DB record, log or scanner output. A screenshot of a JSON response is weaker than the JSON.
+4. **Strongest source of truth, proportionate evidence.** Use the one the AC names: UI state, API response, DB record, log or scanner output. Prefer a **system-generated record** (an API response, a DB query result, a log line): it is exact, searchable and easy to redact. A screenshot of a JSON response is weaker than the JSON. Take a screenshot when **the visual itself is the source of truth** (layout, rendering, what a customer actually sees), not as a default.
 5. **Capture after the action completes.** Wait for network idle or the success toast, and screenshot the result, not the spinner.
 6. **Context in the frame.** Where possible, show the URL bar or page title, the signed-in account (redacted if needed), and a timestamp.
 

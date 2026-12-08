@@ -7,6 +7,8 @@ Every integration has to keep the same **four invariants**, whatever the framewo
 3. **A fresh adjudicator.** A *new* instance with no history, started only for splits.
 4. **Humans in the loop through tools, not prompts.** OTPs and send approvals go through adapter hooks (`request_otp`, `approve_send`) that call a human. OTP codes go straight into the field and never enter model context.
 
+The config (`oe.config.yaml`) and the adapter are **not needed for a first verdict**: see the [smallest possible run](../README.md#smallest-possible-run). Add them when you add agents or guardrails; these guides assume you have.
+
 | Guide | Use when |
 |---|---|
 | [plain-python](plain-python/README.md) | Any LLM API, no framework. Includes the deterministic glue (`oe_loop.py`) the other integrations reuse |

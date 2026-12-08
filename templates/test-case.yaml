@@ -1,34 +1,19 @@
 # Test case template (schema: schemas/test-case.schema.json)
+# Active keys are the required ones (see also test-case.min.yaml, which has only these).
+# Every "#" line is optional: uncomment what helps this case.
 id: FUN-001                     # <TRACK>-NNN; TRACK in DES|FUN|API|SEC|VAPT; never reuse IDs
 title: "Customer can see the booking confirmation page"
 track: FUN
-area: "Bookings"
 version: 1
 maturity: draft                 # draft -> proven after N consecutive agreeing runs
-consecutive_agreeing_runs: 0
-is_canary: false                # flag only; the known answer lives in the Tester-only canary key
-source_context: "OE-CTX-0001"
-context_steps: [3]
-why_it_matters: "Customers need proof their booking went through."
 intended_outcome: "After checkout, a test customer sees a confirmation page with the booking reference."
-preconditions:
-  - "A test customer account exists"
-test_data:
-  fixture: "booking created by this run"
-  fresh_fixture_required: false
-  consumes_state: false
 test_account_role: customer_test
-human_touchpoints: []           # otp | send_approval | staff_login_exception | purchase_sandbox | escalation
 steps:
   - "Sign in as customer_test"
   - "Open the latest booking"
   - "Capture the confirmation page with capture_spa.py"
 guardrail_level: read-only      # read-only | state-changing | destructive
-requires_authorization: false
-automation: browser             # browser | http | scanner | db-readonly | manual | mixed
-verification_method: "Rendered DOM grep + full-page screenshot"
 cleanup: "None (read-only)"
-standards: []
 acceptance_criteria:
   - id: FUN-001-AC01
     text: "The confirmation page shows the heading 'Booking confirmed' and a reference matching ^AB-[0-9]{6}$."
@@ -36,5 +21,24 @@ acceptance_criteria:
     source_of_truth: ui         # ui | api | db | log | email | scanner
     evidence_required: ["full-page screenshot", "rendered DOM", "grep counts"]
     indeterminate_when: "Page not captured after load, or captured with a different account or booking."
-    expect: ["Booking confirmed"]
-    forbid: ["Something went wrong"]
+    # expect: ["Booking confirmed"]
+    # forbid: ["Something went wrong"]
+
+# ---- Optional keys ----
+# area: "Bookings"
+# consecutive_agreeing_runs: 0
+# is_canary: false              # flag only; the known answer lives in the Tester-only canary key
+# source_context: "OE-CTX-0001"
+# context_steps: [3]
+# why_it_matters: "Customers need proof their booking went through."
+# preconditions:
+#   - "A test customer account exists"
+# test_data:
+#   fixture: "booking created by this run"
+#   fresh_fixture_required: false
+#   consumes_state: false
+# human_touchpoints: []         # otp | send_approval | staff_login_exception | purchase_sandbox | escalation
+# requires_authorization: false # required (true) when guardrail_level is destructive
+# automation: browser           # browser | http | scanner | db-readonly | manual | mixed
+# verification_method: "Rendered DOM grep + full-page screenshot"
+# standards: []
