@@ -51,3 +51,48 @@ def test_output_file_and_missing_verifier_dir(example_copy, tmp_path):
     assert run_tool("export_junit.py", example_copy / "runs" / RUN_ID, "-o", out).returncode == 0
     assert ET.parse(out).getroot().tag == "testsuites"
     assert run_tool("export_junit.py", tmp_path).returncode == 2
+
+
+def test_acme_example_has_no_ungraded_criteria(example_copy):
+    suite, tcs = cases(run_tool("export_junit.py", example_copy / "runs" / RUN_ID).stdout)
+    assert len(tcs) == 8 and all(tc.find("error") is None or tc.find("error").get("type") == "indeterminate" for tc in tcs.values())
+
+
+def test_defined_but_ungraded_criterion_is_an_error(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    (example_copy / "cases" / "FUN-003.yaml").write_text(
+        "id: FUN-003\nacceptance_criteria:\n  - id: FUN-003-AC01\n  - id: 'FUN-003-AC02'\n")
+    p = run / "TESTER" / "run.json"
+    d = json.loads(p.read_text())
+    d["cases"].append({"id": "FUN-003", "version": 1})
+    p.write_text(json.dumps(d))
+    for flag in ([], ["--indeterminate-as", "skipped"]):
+        suite, tcs = cases(run_tool("export_junit.py", run, *flag).stdout)
+        for ac in ("FUN-003-AC01", "FUN-003-AC02"):
+            err = tcs[ac].find("error")
+            assert err is not None and err.get("type") == "ungraded"
+            assert "ungraded" in err.get("message") and "not a pass" in err.get("message")
+            assert tcs[ac].find("skipped") is None and tcs[ac].get("classname") == "FUN-003"
+        assert suite.get("tests") == "10"
+        assert suite.get("errors") == ("2" if flag else "3")     # 2 ungraded (+ 1 indeterminate unless skipped)
+
+
+def test_ungraded_from_run_steps_when_case_library_is_absent(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    import shutil
+    shutil.rmtree(example_copy / "cases")
+    p = run / "TESTER" / "run.json"
+    d = json.loads(p.read_text())
+    d["steps"].append({"n": 99, "title": "planned, never graded", "criteria": ["FUN-009-AC01"]})
+    p.write_text(json.dumps(d))
+    _, tcs = cases(run_tool("export_junit.py", run).stdout)
+    assert tcs["FUN-009-AC01"].find("error").get("type") == "ungraded"
+
+
+def test_current_verdicts_table_is_unchanged_by_ungraded_criteria(example_copy):
+    run = example_copy / "runs" / RUN_ID
+    p = run / "TESTER" / "run.json"
+    d = json.loads(p.read_text())
+    d["steps"].append({"n": 99, "title": "planned, never graded", "criteria": ["FUN-009-AC01"]})
+    p.write_text(json.dumps(d))
+    assert "FUN-009-AC01" not in run_tool("current_verdicts.py", run).stdout

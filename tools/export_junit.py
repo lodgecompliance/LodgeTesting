@@ -14,7 +14,8 @@ else the agreed Tester/Verifier grade, else the Verifier's grade flagged as a sp
 
 <system-out> names where the final result came from and lists the evidence files as `[[ATTACHMENT|EVID/<file>]]`
 lines, a convention several CI systems read (it is not part of the JUnit schema). Without -o the XML is printed to stdout.
-Criteria that were never graded are not exported.
+A criterion that the run's cases (or its steps in run.json) define but that has no verdict at all is exported
+as <error type="ungraded">, so a CI gate never turns green because a check was forgotten.
 """
 from __future__ import annotations
 
@@ -24,12 +25,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from final_results import final_results  # noqa: E402
+from final_results import final_results, ungraded_criteria  # noqa: E402
 
 
 def build_xml(run_dir: Path, indeterminate_as: str = "error") -> ET.ElementTree:
     as_of, rows = final_results(run_dir)
-    counts = {"fail": 0, "indeterminate": 0}
+    counts = {"fail": 0, "indeterminate": 0, "ungraded": 0}
     suite = ET.Element("testsuite", name=run_dir.name, tests=str(len(rows)))
     if as_of:
         suite.set("timestamp", as_of)
@@ -50,8 +51,15 @@ def build_xml(run_dir: Path, indeterminate_as: str = "error") -> ET.ElementTree:
         ev = [e if e.startswith("EVID/") else f"EVID/{e}" for e in r["evidence"]]
         out = [f"final result source: {r['source']}"] + [f"[[ATTACHMENT|{e}]]" for e in ev]
         ET.SubElement(tc, "system-out").text = "\n".join(out)
+    for key in ungraded_criteria(run_dir):
+        counts["ungraded"] += 1
+        tc = ET.SubElement(suite, "testcase", classname=key.rsplit("-AC", 1)[0], name=key)
+        ET.SubElement(tc, "error", type="ungraded",
+                      message="ungraded: this criterion is in the run's cases or plan but has no verdict "
+                              "(no Verifier or Adjudicator grade). It is not a pass.")
+    suite.set("tests", str(len(rows) + counts["ungraded"]))
     suite.set("failures", str(counts["fail"]))
-    suite.set("errors", str(counts["indeterminate"] if indeterminate_as == "error" else 0))
+    suite.set("errors", str(counts["ungraded"] + (counts["indeterminate"] if indeterminate_as == "error" else 0)))
     suite.set("skipped", str(counts["indeterminate"] if indeterminate_as == "skipped" else 0))
     tree = ET.ElementTree(ET.Element("testsuites"))
     tree.getroot().append(suite)

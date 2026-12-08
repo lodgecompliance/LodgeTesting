@@ -5,11 +5,13 @@ otherwise the Verifier's grade, flagged as a split awaiting adjudication.
 
 Inputs are a run folder's VERIFIER/verdicts*.json (latest graded_at wins per criterion and role) and,
 for the Tester's grade, the `steps` of TESTER/run.json (`tester_verdict` of the step that lists the criterion).
-Standard library only.
+Criteria defined for the run but never graded are listed by defined_criteria()/ungraded_criteria(), so the
+JUnit export can flag them. Standard library only.
 """
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 SRC_ADJ = "adjudicator"
@@ -84,3 +86,52 @@ def final_results(run_dir: Path) -> tuple[str, list[dict]]:
         rows.append({"key": key, "verdict": verdict, "reason": reason, "evidence": list(grade.get("evidence") or []),
                      "source": source, "pass_label": grade.get("pass_label", ""), "notes": grade.get("notes", "")})
     return as_of, rows
+
+
+AC_RE = re.compile(r"(?:^|\s)-?\s*id:\s*[\"']?((?:DES|FUN|API|SEC|VAPT)-\d{3}-AC\d{2,})\b")
+
+
+def _run_json(run_dir: Path) -> dict:
+    for p in (run_dir / "TESTER" / "run.json", run_dir / "run.json"):
+        if p.is_file():
+            try:
+                run = json.loads(p.read_text())
+                return run if isinstance(run, dict) else {}
+            except Exception:  # noqa: BLE001
+                return {}
+    return {}
+
+
+def _find_cases_dir(run_dir: Path) -> Path | None:
+    """Same lookup as validate.py: <project>/cases beside the runs folder."""
+    for d in (run_dir.parent.parent / "cases", run_dir.parent / "cases"):
+        if d.is_dir():
+            return d
+    return None
+
+
+def defined_criteria(run_dir: Path) -> list[str]:
+    """Criterion IDs the run is meant to cover: those in the case files of the run's cases, plus those its
+    steps list in run.json. Case files are read without a YAML library (the `- id: <CASE>-ACnn` lines)."""
+    run = _run_json(run_dir)
+    found: set[str] = set()
+    for s in run.get("steps", []):
+        found.update(c for c in s.get("criteria", []) if isinstance(c, str))
+    cases_dir = _find_cases_dir(run_dir)
+    if cases_dir:
+        for ref in run.get("cases", []):
+            cid = ref.get("id") if isinstance(ref, dict) else None
+            cf = cases_dir / f"{cid}.yaml"
+            if cid and cf.is_file():
+                for line in cf.read_text(encoding="utf-8").splitlines():
+                    m = AC_RE.search(line)
+                    if m:
+                        found.add(m.group(1))
+    return sorted(found)
+
+
+def ungraded_criteria(run_dir: Path) -> list[str]:
+    """Defined criteria that have no verdict from the Verifier or the Adjudicator."""
+    _, by_role = _latest_by_role(run_dir)
+    graded = set(by_role["verifier"]) | set(by_role["adjudicator"])
+    return [c for c in defined_criteria(run_dir) if c not in graded]

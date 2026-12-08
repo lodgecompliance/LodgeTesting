@@ -97,3 +97,18 @@ def test_readme_smallest_run_works_end_to_end(tmp_path):
     assert out.returncode == 0, out.stdout
     assert "0 error(s)" in out.stdout
     assert "tools/manifest.py add" in section and "--config" not in section
+
+
+def test_config_template_forbidden_data_is_active_and_scan_uses_it(tmp_path):
+    cfg = yaml.safe_load((TEMPLATES / "oe.config.yaml").read_text())
+    assert cfg["forbidden_data"]["identifiers"] and cfg["forbidden_data"]["patterns"]
+    text = (TEMPLATES / "oe.config.yaml").read_text()
+    assert "# forbidden_data:" not in text and "# stop_conditions:" in text     # other optional blocks stay commented
+    proj = tmp_path / "proj"
+    (proj / "runs" / "OE-RUN-20270102-01-O" / "EVID").mkdir(parents=True)
+    (proj / "oe.config.yaml").write_text(text)
+    evid = proj / "runs" / "OE-RUN-20270102-01-O" / "EVID"
+    (evid / "FUN-001_note_01.txt").write_text("Customer: Real Customer Inc\n" + "x" * 300)
+    run_tool("manifest.py", "add", evid / "FUN-001_note_01.txt")
+    r = run_tool("validate.py", "--scan", evid)
+    assert r.returncode == 1 and "forbidden identifier present: 'Real Customer Inc'" in r.stdout

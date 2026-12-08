@@ -58,6 +58,16 @@ storage:
 naming:
   prefix: "OE"                        # OE-RUN-..., OE-BUG-..., OE-IMP-..., OE-CTX-...
 
+# Active by default: replace the placeholder identifiers with your own real customers/tenants.
+# validate.py --scan flags these in text evidence. The two patterns catch common secret formats.
+forbidden_data:
+  # Real customers, tenants or records the agents must never open, change or send.
+  identifiers: ["Real Customer Inc", "Production Tenant 1"]
+  patterns:                           # regexes scanned in text evidence by validate.py --scan
+    - "\\bsk_live_[A-Za-z0-9]{8,}"      # live payment keys
+    - "(?i)bearer\\s+[a-z0-9._-]{20,}"  # unredacted bearer tokens
+  notes: "Anything not created by a test account is real data."
+
 # ---- Optional blocks: uncomment when you need them ----
 
 # version: "1.0"
@@ -67,15 +77,6 @@ naming:
 #   verifier: "verifier-agent"        # must differ from tester
 #   adjudicator: "fresh-context-adjudicator"
 #   human_owner: "qa-owner"
-
-# Recommended once you test an environment that holds real customer data:
-# forbidden_data:
-#   # Real customers, tenants or records the agents must never open, change or send.
-#   identifiers: ["Real Customer Inc", "Production Tenant 1"]
-#   patterns:                         # regexes scanned in text evidence by validate.py --scan
-#     - "\\bsk_live_[A-Za-z0-9]{8,}"      # live payment keys
-#     - "(?i)bearer\\s+[a-z0-9._-]{20,}"  # unredacted bearer tokens
-#   notes: "Anything not created by a test account is real data."
 
 # stop_conditions:
 #   - "Unexpected exposure of customer or personal data"

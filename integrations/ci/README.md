@@ -10,7 +10,7 @@
 
 `python tools/export_junit.py RUN_DIR [--indeterminate-as error|skipped] [-o junit.xml]` turns the run's final results (adjudicated where there is an adjudication) into JUnit XML, one test case per acceptance criterion, with evidence files as `[[ATTACHMENT|EVID/<file>]]` lines. Feed `junit.xml` to your CI's test-report feature (GitHub Actions, GitLab, Jenkins and Buildkite all read JUnit). The example workflow writes it in the compare-and-alert job and uploads it as an artifact.
 
-By default an `indeterminate` result is a JUnit **error**, so a gate that fails on errors never lets it through as a pass. `--indeterminate-as skipped` shows it as neutral; pick that only on purpose. Mapping table: [docs/03](../../docs/03-verdicts-and-adjudication.md#exporting-results-as-junit-xml).
+By default an `indeterminate` result is a JUnit **error**, so a gate that fails on errors never lets it through as a pass. `--indeterminate-as skipped` shows it as neutral; pick that only on purpose. Mapping table: [docs/03](../../docs/03-verdicts-and-adjudication.md#exporting-results-as-junit-xml). A criterion the run's cases or plan define but that has no verdict at all is also an **error** (`type="ungraded"`), so a forgotten check can't pass unnoticed.
 
 Rules for unattended runs:
 - Exclude cases with `human_touchpoints` (OTP, sends, staff-login exceptions). No human is online to approve them.

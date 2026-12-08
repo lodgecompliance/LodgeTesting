@@ -3,7 +3,7 @@
 | File | Used for | Schema |
 |---|---|---|
 | `test-case.min.yaml` | The smallest valid test case: required fields only |
-| `oe.config.yaml` | Project config (one per app under test). **Optional for a first run**: copy it when you add agents or guardrails. Required keys are active, optional blocks are commented out | `schemas/config.schema.json` |
+| `oe.config.yaml` | Project config (one per app under test). **Optional for a first run**: copy it when you add agents or guardrails. Required keys and `forbidden_data` (generic placeholders) are active, the other optional blocks are commented out | `schemas/config.schema.json` |
 | `test-case.yaml` | One test case + its acceptance criteria. Required keys active, optional keys commented out | `schemas/test-case.schema.json` |
 | `test-context.md` | Human-written multi-step scenario (`<PREFIX>-CTX-NNNN`) | – |
 | `PLAN.md` | Tester's run plan → `TESTER/PLAN.md` | – |

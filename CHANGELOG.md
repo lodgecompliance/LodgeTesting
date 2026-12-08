@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-08)
+- **Safety fix:** `tools/export_junit.py` now exports every acceptance criterion that the run's cases (or the steps in `run.json`) define but that has no verdict at all as `<error type="ungraded">`, with a message saying it is not a pass. This applies whatever `--indeterminate-as` says. The lookup lives in the shared `tools/final_results.py` (`defined_criteria`, `ungraded_criteria`); the `CURRENT VERDICTS` table is unchanged. `docs/03` mapping table, `tools/README.md` and `integrations/ci/README.md` updated.
+- **Safety fix:** `templates/oe.config.yaml` has the `forbidden_data` block active again, with generic placeholder identifiers and secret patterns only. The other optional blocks stay commented out. The template still validates and scaffolds a run, and `validate.py --scan` flags the placeholders in evidence.
+- README status is v0.3.1.
+
 ## 0.3.0 (2026-12-08)
 Simplicity
 - README: new **Smallest possible run** section (five commands, no config, no adapter) and a Core / Add later table. New `templates/test-case.min.yaml` (required fields only). Copying `oe.config.yaml` is now optional in the quickstart, `templates/README.md` and `integrations/README.md`. Every part is labeled **Core** or **Add later** in the README and the `docs/`, `skills/` and `tools/` READMEs.
