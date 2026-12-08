@@ -50,8 +50,8 @@ canary:
   key_location: "private://acme-qa/tester-only/canary-key.csv"
   accuracy_threshold: 0.9
 verifier_rules:
-  - { rule: "Close-enough wording counts; different meaning does not.", source: human_ruling, date: "2026-12-07" }
-  - { rule: "A greyed-out control counts as disabled.", source: human_ruling, date: "2026-12-07" }
+  - { rule: "Close-enough wording passes; different meaning does not.", source: confirmed_default, enabled: true }
+  - { rule: "A greyed-out control counts as disabled.", source: confirmed_default, enabled: true }
   - { rule: "Forbidden strings found in the rendered DOM mean fail.", source: default }
   - { rule: "Test-persona names in internal evidence need not be redacted.", source: human_ruling, date: "2026-12-07" }
 alerts:

@@ -1,6 +1,6 @@
-# Outcome Engineering Testing Framework
+# LodgeTesting
 
-**Two-agent, evidence-first software testing that any team can run on its own infrastructure, with any agent system, against any application.**
+An open-source framework for the **Outcome Engineering** testing method: two-agent, evidence-first software testing that any team can run on its own infrastructure, with any agent system, against any application.
 
 A **Tester** designs and runs tests and saves raw evidence. A **Verifier** grades the same run on its own, from the acceptance criteria and evidence only, without seeing the Tester's verdict. When they disagree, a fresh-context **Adjudicator** breaks the tie. A **Human owner** sets the guardrails, supplies one-time codes, and approves anything that leaves the sandbox.
 
@@ -40,7 +40,7 @@ integrations/  Running Tester + Verifier with plain Python, Claude, OpenAI Agent
 ## Quick start (10 minutes)
 
 ```bash
-git clone <your-fork-url> oe-testing-framework && cd oe-testing-framework
+git clone <your-fork-url> LodgeTesting && cd LodgeTesting
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r tools/requirements.txt
 python -m playwright install chromium        # only needed for capture_spa.py
@@ -119,6 +119,20 @@ The skills are plain Markdown with YAML front matter (`name`, `description`). Th
 
 This framework adapts **Outcome Engineering** v0.1.0 by Tokunbo Elegbe and contributors (Apache-2.0) for software testing. See [NOTICE](NOTICE).
 
+## Project metadata and copyright
+
+`project.yaml` is the single source of truth for the project name and the copyright holder (`project.copyright_holder`). To change the holder, run one command:
+
+```bash
+python tools/set_copyright.py --holder "New Holder" --year 2027   # --year is optional
+```
+
+It updates `project.yaml`, the NOTICE copyright line and the README footer. `python tools/set_copyright.py --check` (and `python tools/validate.py .`) reports any location that's out of sync. `--sync` regenerates them from `project.yaml`. The upstream credit to Tokunbo Elegbe's *Outcome Engineering* in NOTICE is never changed.
+
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
+
+---
+
+Copyright 2026 Lodge Compliance. Licensed under the Apache License, Version 2.0.

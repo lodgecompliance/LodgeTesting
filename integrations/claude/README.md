@@ -6,7 +6,7 @@ The skills already use the Agent Skills layout (a folder with `SKILL.md` and `na
 ```bash
 mkdir -p .claude/skills
 for s in outcome-engineering-testing design-test-case run-test verify-test-run investigate-finding; do
-  cp -r path/to/oe-testing-framework/skills/$s .claude/skills/
+  cp -r path/to/LodgeTesting/skills/$s .claude/skills/
 done
 ```
 Claude loads a skill when its description matches the task ("run the ACME-CTX-0001 test context…").

@@ -1,0 +1,13 @@
+# project.yaml: metadata for THIS repository (LodgeTesting).
+# Single source of truth for the project name and copyright holder.
+# To change the copyright holder, run:
+#     python tools/set_copyright.py --holder "New Holder" --year 2027
+# which updates this file and every generated copyright line (NOTICE, README footer).
+# `validate.py` flags any location that is out of sync with this file.
+#
+# Not to be confused with oe.config.yaml, which configures a *testing project*
+# (an app under test) and keeps its vendor-neutral names (oe.config.yaml, prefix OE).
+project:
+  name: "LodgeTesting"
+  copyright_holder: "Lodge Compliance"
+  copyright_year: "2026"

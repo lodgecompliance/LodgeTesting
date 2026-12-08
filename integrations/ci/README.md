@@ -15,3 +15,5 @@ Rules for unattended runs:
 The scripts in `scripts/` (`proven_cases.py`, `run_suite.py`, `verify.py`, `alert_if_critical.py`) are yours to write for your app. They're thin wrappers around `tools/` and `integrations/plain-python/oe_loop.py`.
 
 Other CI systems (GitLab, Jenkins, Buildkite) follow the same three-stage pattern with artifact passing.
+
+> **TODO:** `scheduled-suite.yml` refers to `your-org/LodgeTesting`. Replace `your-org` with the organization that hosts the LodgeTesting repository.

@@ -26,7 +26,13 @@ Grade per **acceptance criterion**. When the human wrote a multi-step context, a
 - else → step `pass`
 
 ## Standard Verifier rules
-These are defaults. The config's `verifier_rules` can override them, and both agents must apply the same rules.
+These are defaults, and they can be changed in the config's `verifier_rules`. Both agents must apply the same rules.
+
+**Confirmed defaults.** The human owner has confirmed two rules directly:
+- **Close-enough wording passes** (rule 2).
+- **Greyed-out counts as disabled** (rule 3).
+
+They are built-in defaults (`source: confirmed_default` in the config), not relayed rulings, and need no further confirmation. A project can still override or disable them in `verifier_rules`, and should record that in the changelog.
 
 1. **Blind.** Grade from ACs and `EVID/` only.
 2. **Close-enough wording counts.** UI text that differs in case, punctuation, whitespace or trivial wording ("Book now" vs "Book Now") matches. A different *meaning* doesn't.

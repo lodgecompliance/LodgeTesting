@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/oe-testing-framework/schemas/test-case.schema.json",
+  "$id": "https://example.org/LodgeTesting/schemas/test-case.schema.json",
   "title": "OE test case",
   "type": "object",
   "required": [

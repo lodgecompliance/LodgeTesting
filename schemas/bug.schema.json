@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/oe-testing-framework/schemas/bug.schema.json",
+  "$id": "https://example.org/LodgeTesting/schemas/bug.schema.json",
   "title": "OE bug report",
   "type": "object",
   "required": [

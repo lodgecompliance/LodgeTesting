@@ -59,7 +59,7 @@ def load_manifest(evid_dir: Path, run_id: str | None = None) -> dict:
     if mpath.exists():
         return json.loads(mpath.read_text())
     return {"run_id": run_id or find_run_id(evid_dir) or "UNSET-RUN-00000000-00-O",
-            "generated_by": "oe-testing-framework", "files": []}
+            "generated_by": "LodgeTesting", "files": []}
 
 
 def add_to_manifest(evid_dir: Path, file_path: Path, *, case_id: str | None = None,

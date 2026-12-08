@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/oe-testing-framework/schemas/config.schema.json",
+  "$id": "https://example.org/LodgeTesting/schemas/config.schema.json",
   "title": "oe.config.yaml",
   "type": "object",
   "required": [
@@ -251,13 +251,20 @@
           },
           "source": {
             "enum": [
+              "confirmed_default",
               "default",
               "human_ruling",
               "relayed_unconfirmed"
-            ]
+            ],
+            "description": "confirmed_default = built-in default confirmed directly by the human owner (close-enough wording passes; greyed-out counts as disabled). relayed_unconfirmed = a new ruling relayed by another agent, awaiting the human's confirmation."
           },
           "date": {
             "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Set false to disable a rule for this project."
           }
         }
       }

@@ -1,5 +1,5 @@
-# CI for this framework repository itself.
-name: framework-ci
+# CI for this repository (LodgeTesting).
+name: lodgetesting-ci
 on: [push, pull_request]
 jobs:
   test:

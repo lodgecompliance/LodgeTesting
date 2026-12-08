@@ -21,8 +21,8 @@ Grade a run on your own from its acceptance criteria and raw evidence, try to di
 ## 2. Grade each criterion
 6. For each AC, compare the text and its "indeterminate when" with evidence from the **named source of truth**.
 7. Grade **pass / fail / indeterminate**, citing the evidence file(s). Missing, truncated, mismatched, or unreadable-because-redacted evidence is **indeterminate**, never pass.
-8. Apply the standard rules unless the config overrides them:
-   - **close-enough wording counts**, as long as the meaning is the same
+8. Apply the standard rules unless the config overrides them. The first two are **confirmed defaults**, confirmed directly by the human owner:
+   - **close-enough wording passes**: case, punctuation and trivial wording differences match, as long as the meaning is the same
    - **a greyed-out control counts as disabled**
    - **forbidden strings found** in the rendered DOM mean fail
    - **wrong-context evidence** (other run, account, fixture, or captured before the action finished) is indeterminate

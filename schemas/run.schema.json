@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/oe-testing-framework/schemas/run.schema.json",
+  "$id": "https://example.org/LodgeTesting/schemas/run.schema.json",
   "title": "OE run record",
   "type": "object",
   "required": [

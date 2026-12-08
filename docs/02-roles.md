@@ -28,7 +28,8 @@ Four roles. One entity must never hold both **Tester** and **Verifier** for the 
 - Is the **only** source of one-time codes (OTP/2FA), through the OTP handoff hook.
 - **Approves every outbound send** (email, message, report delivery) and every action outside the guardrails.
 - Answers escalation questions, such as "Is there a sent-mail log we can count from?"
-- Gives rulings that set grading policy, for example "close-enough wording is acceptable". Rulings are written into the config's `verifier_rules` so both agents apply them the same way, and a ruling counts only if the human actually gave it. A ruling one agent relays to another is recorded as relayed until the human confirms it.
+- Gives rulings that set grading policy. Rulings are written into the config's `verifier_rules` so both agents apply them the same way. The two built-in defaults "close-enough wording passes" and "greyed-out counts as disabled" were **confirmed directly by the human owner** (`source: confirmed_default`).
+- A ruling counts only if the human actually gave it. If one agent relays a new ruling to another, it's recorded as `relayed_unconfirmed` until the human confirms it. That doesn't affect the confirmed defaults.
 
 ## Separation matrix
 

@@ -1,7 +1,7 @@
 # Security policy
 
 ## Reporting a vulnerability in this framework
-Please report vulnerabilities privately through your fork host's private advisory feature ("Report a vulnerability"), or to the maintainers' security contact listed in the repository settings. Don't open public issues for security problems. We aim to acknowledge reports within 5 business days.
+Please report vulnerabilities privately through your fork host's private advisory feature ("Report a vulnerability"), or to the maintainers' security contact listed in the repository settings. **TODO: add the security contact (email or advisory link) here.** Don't open public issues for security problems. We aim to acknowledge reports within 5 business days.
 
 In scope: redaction bypasses in `capture_spa.py` or `redact_image.py`, validator gaps that let secrets or forbidden data pass, adapter guardrail bypasses, and unsafe defaults.
 

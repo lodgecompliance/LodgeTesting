@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/oe-testing-framework/schemas/verdict.schema.json",
+  "$id": "https://example.org/LodgeTesting/schemas/verdict.schema.json",
   "title": "OE grading pass (Tester, Verifier or Adjudicator)",
   "type": "object",
   "required": [

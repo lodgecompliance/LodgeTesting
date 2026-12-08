@@ -21,5 +21,15 @@ python tools/validate.py examples/acme-bookings templates
 2. Update docs and templates if you change a schema. Schemas use JSON Schema draft 2020-12.
 3. Explain the outcome the change improves (Outcome Engineering principle 1).
 
+## Copyright holder
+The copyright holder lives in one place: `project.yaml` → `project.copyright_holder` (with `project.copyright_year`). Don't edit copyright lines by hand. Run:
+
+```bash
+python tools/set_copyright.py --holder "New Holder"      # updates project.yaml, NOTICE and the README footer
+python tools/set_copyright.py --check                   # fails if a location is out of sync
+```
+
+`python tools/validate.py .` also flags mismatches. If you add a new file that carries a copyright line, add it to `LOCATIONS` in `tools/set_copyright.py` and add a test.
+
 ## Proposing method changes
 Open an issue labeled `method` describing the observation (evidence), the hypothesis, the proposed change, and how you'd validate it. That's the same shape as an improvement item.

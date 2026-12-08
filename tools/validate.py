@@ -313,6 +313,18 @@ def main(argv=None) -> int:
 
     rep = Report()
     for target in args.paths:
+        if (target.is_dir() and (target / "project.yaml").exists()) or target.name == "project.yaml":
+            root = target if target.is_dir() else target.parent
+            try:
+                import set_copyright
+                probs = set_copyright.check(root)
+                if probs:
+                    for pr in probs:
+                        rep.err(root / "project.yaml", pr)
+                else:
+                    rep.good(root / "project.yaml", "copyright lines in sync (NOTICE, README.md)")
+            except SystemExit as exc:
+                rep.err(root / "project.yaml", str(exc))
         if not target.exists():
             rep.err(target, "does not exist")
             continue
@@ -324,7 +336,8 @@ def main(argv=None) -> int:
                 forbidden = (cfg or {}).get("forbidden_data")
             except Exception:  # noqa: BLE001
                 forbidden = None
-        walk(target, rep, args.kind, forbidden)
+        if target.name != "project.yaml":
+            walk(target, rep, args.kind, forbidden)
 
     if not args.quiet:
         for line in rep.ok:

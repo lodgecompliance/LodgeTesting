@@ -80,8 +80,9 @@ canary:
   accuracy_threshold: 0.9
 
 verifier_rules:
-  - { rule: "Close-enough wording counts (case, punctuation, trivial wording); different meaning does not.", source: default }
-  - { rule: "A greyed-out control counts as disabled.", source: default }
+  # Confirmed defaults: confirmed directly by the human owner. Configurable: override or disable here.
+  - { rule: "Close-enough wording passes (case, punctuation, trivial wording); different meaning does not.", source: confirmed_default, enabled: true }
+  - { rule: "A greyed-out control counts as disabled.", source: confirmed_default, enabled: true }
   - { rule: "Forbidden strings found in the rendered DOM mean fail.", source: default }
   - { rule: "Evidence from another run, account, fixture or captured before completion is indeterminate.", source: default }
 
