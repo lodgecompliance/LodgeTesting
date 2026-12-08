@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # TODO: replace "your-org" with the organization hosting LodgeTesting
+        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r oe/tools/requirements.txt && python -m playwright install --with-deps chromium
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "cases\noe.config.yaml" }
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # TODO: replace "your-org" with the organization hosting LodgeTesting
+        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
       - uses: actions/download-artifact@v4
         with: { name: "evid-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/EVID" }
       - uses: actions/setup-python@v5
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # TODO: replace "your-org" with the organization hosting LodgeTesting
+        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
       - uses: actions/download-artifact@v4
         with: { pattern: "*-${{ needs.tester.outputs.run_id }}", path: dl }
       - run: |

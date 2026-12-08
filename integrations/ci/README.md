@@ -22,4 +22,4 @@ The scripts in `scripts/` (`proven_cases.py`, `run_suite.py`, `verify.py`, `aler
 
 Other CI systems (GitLab, Jenkins, Buildkite) follow the same three-stage pattern with artifact passing.
 
-> **TODO:** `scheduled-suite.yml` refers to `your-org/LodgeTesting`. Replace `your-org` with the organization that hosts the LodgeTesting repository.
+> **Placeholder for adopters:** `scheduled-suite.yml` refers to `your-org/LodgeTesting`. Replace `your-org` with your GitHub org/repo.

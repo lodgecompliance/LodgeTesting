@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 (2026-12-08)
+- `SECURITY.md`: the private vulnerability-reporting contact is now **hello@lodgecompliance.com**, plus a short list of what to include in a report. The existing "acknowledge within 5 business days" wording is kept. This closes the earlier SECURITY.md contact TODO.
+- `integrations/ci`: `your-org` stays a placeholder, but the comments in `scheduled-suite.yml` and the README now say it is for adopters to replace with their GitHub org/repo (no longer marked TODO).
+- README status is v0.3.2.
+
 ## 0.3.1 (2026-12-08)
 - **Safety fix:** `tools/export_junit.py` now exports every acceptance criterion that the run's cases (or the steps in `run.json`) define but that has no verdict at all as `<error type="ungraded">`, with a message saying it is not a pass. This applies whatever `--indeterminate-as` says. The lookup lives in the shared `tools/final_results.py` (`defined_criteria`, `ungraded_criteria`); the `CURRENT VERDICTS` table is unchanged. `docs/03` mapping table, `tools/README.md` and `integrations/ci/README.md` updated.
 - **Safety fix:** `templates/oe.config.yaml` has the `forbidden_data` block active again, with generic placeholder identifiers and secret patterns only. The other optional blocks stay commented out. The template still validates and scaffolds a run, and `validate.py --scan` flags the placeholders in evidence.
