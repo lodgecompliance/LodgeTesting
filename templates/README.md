@@ -15,3 +15,5 @@
 | `registers/*.csv` | Runs, Bugs, Improvements registers; canary key (Tester-only) | – |
 
 `tools/new_run.py` fills `{{PLACEHOLDERS}}` in PLAN/LOG/RPT/VRF/ADJ when it scaffolds a run.
+
+Not templates, but written into the run folder later by tools: `TESTER/annotated/`, `VERIFIER/annotated/` and `VERIFIER/annotated_adjudicator/` with an `annotations.json` each (`tools/annotate_image.py`, `schemas/annotations.schema.json`), and `REPORT/report.html` (`tools/render_report.py`).

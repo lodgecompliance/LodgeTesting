@@ -25,6 +25,7 @@ Probable cause, and what would confirm or rule it out.
 
 ## Evidence
 - `EVID/...`
+- Annotated copy (for readers; the original above is the evidence): `TESTER/annotated/..._annotated.png`
 
 ## Impact
 

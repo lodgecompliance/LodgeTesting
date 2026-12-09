@@ -16,12 +16,13 @@ description: Use when ...
 | [`run-test`](run-test/SKILL.md) | Tester | Task | **Core** |
 | [`verify-test-run`](verify-test-run/SKILL.md) | Verifier (+ Adjudicator) | Task | **Core** |
 | [`investigate-finding`](investigate-finding/SKILL.md) | Tester or a separate auditor | Audit | Add later |
+| [`test-cycle`](../integrations/claude/skills/test-cycle/SKILL.md) | Orchestrator (Claude Code only; ships with the plugin) | runs the others | Add later |
 
 **Core** skills are all a first verdict needs. The others add test-case design, audits and the shared method detail; load them when you want them.
 
 ## Loading them in different systems
 
-- **Claude Code / Claude Agent SDK (Anthropic Agent Skills):** copy or symlink each folder into `.claude/skills/` (project) or `~/.claude/skills/` (user). The front matter is already compatible. See [integrations/claude](../integrations/claude/README.md).
+- **Claude Code / Claude Agent SDK (Anthropic Agent Skills):** install the LodgeTesting plugin (`/plugin marketplace add lodgecompliance/LodgeTesting`, then `/plugin install lodgetesting@lodgecompliance`), or copy each folder into `.claude/skills/` (project) or `~/.claude/skills/` (user). The front matter is already compatible. See [integrations/claude](../integrations/claude/README.md).
 - **OpenAI Agents SDK:** put the shared method and the role skill into the agent's `instructions`, or load them on demand through a `load_skill(name)` function tool. See [integrations/openai-agents](../integrations/openai-agents/README.md).
 - **LangGraph / LangChain:** load the skill text into each node's system message. Tester and Verifier are separate nodes with separate state keys, so the Verifier's state never holds Tester verdicts. See [integrations/langgraph](../integrations/langgraph/README.md).
 - **CrewAI:** use the skill text as each Agent's `backstory`/`goal`, and the checklists as Task descriptions. See [integrations/crewai](../integrations/crewai/README.md).

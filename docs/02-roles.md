@@ -44,6 +44,12 @@ Independence is stronger when the two use **different models or providers**, bec
 | ACs / test library | read/write | read | read | read/write |
 | `EVID/` | write | read | read | read |
 | `TESTER/` (PLAN/LOG/RPT) | write | after grading only | never | read |
+| `TESTER/annotated/` (Tester's marked-up copies) | write | after grading only | never | read |
 | `VERIFIER/` (VRF/ADJ) | read after VRF | write | write ADJ | read |
+| `VERIFIER/annotated/` (Verifier's marked-up copies) | read after VRF | write | never | read |
+| `VERIFIER/annotated_adjudicator/` | read after ADJ | read after ADJ | write | read |
+| `REPORT/` (run report, built after verification) | read | after grading only | never | read |
 | Canary key | read/write | never | never | read |
 | Secrets / OTPs | use transiently, never store | none | none | provide |
+
+"After grading only" means after that role's own grades are written. Where an orchestrator compares the grades (the Claude Code `test-cycle` skill, CI), the Verifier never needs these at all, and the Claude Code role guard blocks them for the `lt-verifier` and `lt-adjudicator` agents ([integrations/claude](../integrations/claude/README.md)).

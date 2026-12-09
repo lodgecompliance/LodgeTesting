@@ -23,6 +23,9 @@
 | Bug ID | Severity | Title | AC |
 |---|---|---|---|
 
+### Annotated copies
+Marked-up copies for every fail, indeterminate and bug: `TESTER/annotated/` (see `annotations.json`). Grades above cite the originals in `EVID/`.
+
 ### Limitations / residual uncertainty
 
 ### Cleanup status
