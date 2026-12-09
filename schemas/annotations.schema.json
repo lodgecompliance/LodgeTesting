@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lodgecompliance/LodgeTesting/schemas/annotations.schema.json",
+  "title": "Annotated evidence index (annotations.json)",
+  "description": "Lists the marked-up copies one grader made of evidence images. Copies are derived material for people reading results; grades always cite the original in EVID/. Lives in TESTER/annotated/, VERIFIER/annotated/ or VERIFIER/annotated_adjudicator/, never in EVID/.",
+  "type": "object",
+  "required": ["role", "annotations"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {"type": ["string", "null"], "pattern": "^[A-Z][A-Z0-9]*-RUN-\\d{8}-\\d{2}-[OS]$"},
+    "role": {"enum": ["tester", "verifier", "adjudicator", "human"]},
+    "generated_by": {"type": "string"},
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "source", "source_sha256", "sha256", "role", "created_at", "marks"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string", "description": "Annotated copy, relative to this folder", "pattern": "__annotated"},
+          "source": {"type": "string", "description": "Original evidence file, e.g. EVID/FUN-002_AC03_public_page_fullpage.png"},
+          "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Hash of the original when the copy was made; must equal its manifest hash"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "role": {"enum": ["tester", "verifier", "adjudicator", "human"]},
+          "criterion_ids": {"type": "array", "items": {"type": "string", "pattern": "^(DES|FUN|API|SEC|VAPT)-\\d{3}-AC\\d{2,}$"}},
+          "created_at": {"type": "string", "format": "date-time"},
+          "title": {"type": "string"},
+          "note": {"type": "string"},
+          "tool": {"type": "string"},
+          "crop": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4, "description": "Area of the original kept in the copy (x1, y1, x2, y2); absent when the whole image was kept"},
+          "marks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["kind", "coords", "n", "style"],
+              "properties": {
+                "kind": {"enum": ["box", "pct-box", "arrow"]},
+                "coords": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                "pixels": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                "n": {"type": "integer", "minimum": 1},
+                "label": {"type": "string"},
+                "style": {"enum": ["fail", "pass", "ind", "info"]},
+                "from": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -24,7 +24,16 @@ VERDICT_WORDS = re.compile(r"(?i)(^|[_\-.])(pass|passed|fail|failed|ok|broken|bu
 
 
 def now_iso(tz: str | None = None) -> str:
-    """Current time as ISO 8601 with UTC offset, in the given IANA zone (or local)."""
+    """Current time as ISO 8601 with UTC offset, in the given IANA zone (or local).
+
+    If SOURCE_DATE_EPOCH is set (the reproducible-builds convention), that instant is used
+    instead, so rebuilt example data keeps stable timestamps. Never set it in a real run.
+    """
+    sde = os.environ.get("SOURCE_DATE_EPOCH")
+    if sde:
+        t = _dt.datetime.fromtimestamp(int(sde), _dt.timezone.utc)
+        z = ZoneInfo(tz) if tz and ZoneInfo is not None else _dt.datetime.now().astimezone().tzinfo
+        return t.astimezone(z).isoformat(timespec="seconds")
     if tz and ZoneInfo is not None:
         return _dt.datetime.now(ZoneInfo(tz)).isoformat(timespec="seconds")
     return _dt.datetime.now().astimezone().isoformat(timespec="seconds")

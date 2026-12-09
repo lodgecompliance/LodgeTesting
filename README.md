@@ -6,7 +6,7 @@ A **Tester** designs and runs tests and saves raw evidence. A **Verifier** grade
 
 The method came out of running long, multi-step production test runs with two cooperating AI agents. This repo packages it so it doesn't depend on any one vendor: plain Markdown skills, YAML/JSON templates, JSON Schemas, an app-adapter spec, and small Python tools. Its terms map onto the standard test vocabulary (ISO/IEC/IEEE 29119, ISTQB); see the "Standard term" column of the [glossary](docs/09-glossary.md).
 
-> Status: v0.3.2, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+> Status: v0.4.0, experimental. The method has been used in practice, but this packaged form is new. Feedback is welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 
@@ -20,6 +20,7 @@ The method came out of running long, multi-step production test runs with two co
 | Agents touching real customer data, real payments, real inboxes | **Hard guardrails.** Test accounts only, sandbox payments, human-approved sends, a forbidden-data list, a cleanup list. |
 | One-time codes and tokens end up in logs | **Secret hygiene.** OTPs pass through a human handoff hook, are never stored or repeated, and are blacked out in evidence. |
 | Screenshots of a single-page app show an empty shell | **SPA-grade capture.** Headless full-page screenshot + rendered DOM + redacted network log + string hit counts (`tools/capture_spa.py`). |
+| A report full of file names that nobody can read | **Annotated evidence and a real report.** Marked-up copies of screenshots (`tools/annotate_image.py`, kept out of `EVID/` and traced to the original's hash) and one HTML/PDF run report with verdicts and images (`tools/render_report.py`). |
 | Is the grader itself any good? | **Canaries.** Known-answer cases, with the answers held only by the Tester, measure Verifier accuracy. |
 
 ## What's in the box
@@ -34,11 +35,12 @@ The method came out of running long, multi-step production test runs with two co
 | `templates/` | Test case (`test-case.min.yaml` is the smallest), PLAN, RPT, LOG, VRF, ADJ, bug report, registers | Core: the test case and run files. Add later: the rest |
 | `docs/` 02, 05-09 | Roles, guardrails, severity and alerting, run lifecycle, storage backends, glossary | Add later |
 | `skills/` the other three | The shared method, design test cases, investigate findings | Add later |
-| `tools/` the other scripts | `capture_spa.py`, `redact_image.py`, `current_verdicts.py`, `export_junit.py`, `alert.py`, `set_copyright.py` | Add later |
-| `schemas/` | JSON Schema for config, test case, run, verdict, bug, manifest, adapter (used by `validate.py`) | Core, behind the scenes |
+| `tools/` the other scripts | `capture_spa.py`, `redact_image.py`, `annotate_image.py`, `render_report.py`, `current_verdicts.py`, `export_junit.py`, `alert.py`, `set_copyright.py` | Add later |
+| `schemas/` | JSON Schema for config, test case, run, verdict, bug, manifest, annotations, adapter (used by `validate.py`) | Core, behind the scenes |
 | `adapters/` | App-adapter spec + examples: web (Playwright), REST API, read-only DB check | Add later |
 | `examples/` | "Acme Bookings": a fictional app with config, 3 test cases, and a completed run | Add later: read it to see a full run |
-| `integrations/` | Plain Python, Claude, OpenAI Agents SDK, LangGraph, CrewAI, CI (GitHub Actions) | Add later |
+| `integrations/` | Plain Python, Claude (a Claude Code plugin: subagents, role guard hook, human-hooks MCP server), OpenAI Agents SDK, LangGraph, CrewAI, CI (GitHub Actions) | Add later |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests (`/plugin install lodgetesting@lodgecompliance`) | Add later |
 
 ## Smallest possible run
 
@@ -99,6 +101,12 @@ python tools/capture_spa.py https://example.com --out my-testing/runs/<RUN_ID>/E
 
 # 6. Hand EVID/ + the acceptance criteria to your Verifier agent (skills/verify-test-run)
 python tools/validate.py my-testing/runs/<RUN_ID>
+
+# 7. Mark up the screenshot behind a fail (a copy, outside EVID/), then build the report
+python tools/annotate_image.py my-testing/runs/<RUN_ID>/EVID/FUN-001_AC01_home_fullpage.png \
+       --out my-testing/runs/<RUN_ID>/TESTER/annotated --role tester --criterion FUN-001-AC01 \
+       --from-boxes my-testing/runs/<RUN_ID>/EVID/FUN-001_AC01_home_boxes.json --select all
+python tools/render_report.py my-testing/runs/<RUN_ID> --pdf      # after the Verifier's grades: REPORT/report.html
 ```
 
 Then load the skills into your agent system. See [integrations/](integrations/README.md).
@@ -119,6 +127,8 @@ Then load the skills into your agent system. See [integrations/](integrations/RE
                                agree ◄──────────────┴──────────────► split → Adjudicator (fresh context) → ADJ
                                                     ▼
                          accepted result → Runs register, Bug register, alerts (Critical only)
+                                                    ▼
+                         render_report → REPORT/report.html (+ PDF): verdicts, screenshots, annotated copies
                                                     ▼
                          investigate-finding (bugs, splits, flaky cases, canary drops) → improvements
 ```
@@ -141,7 +151,7 @@ The skills are plain Markdown with YAML front matter (`name`, `description`). Th
 | System | Guide |
 |---|---|
 | No framework (any LLM API + Python) | [integrations/plain-python](integrations/plain-python/README.md) |
-| Claude Code / Claude Agent SDK | [integrations/claude](integrations/claude/README.md) |
+| Claude Code / Claude Agent SDK | [integrations/claude](integrations/claude/README.md): install the plugin with `/plugin marketplace add lodgecompliance/LodgeTesting` then `/plugin install lodgetesting@lodgecompliance` |
 | OpenAI Agents SDK | [integrations/openai-agents](integrations/openai-agents/README.md) |
 | LangGraph | [integrations/langgraph](integrations/langgraph/README.md) |
 | CrewAI | [integrations/crewai](integrations/crewai/README.md) |

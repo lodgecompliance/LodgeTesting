@@ -8,7 +8,10 @@ Produces, in --out (usually a run's EVID/ folder):
                           token-like query params are redacted
   <prefix>_grep.json      hit counts for --expect / --forbid strings in the DOM
                           and in the visible text (observations, NOT verdicts)
-and adds all four to <out>/manifest.json with SHA-256 hashes.
+  <prefix>_boxes.json     where each --expect / --forbid string was found on the
+                          full-page screenshot (pixel boxes, observations only), so
+                          annotate_image.py --from-boxes can highlight them
+and adds them to <out>/manifest.json with SHA-256 hashes (boxes only when strings were given).
 
 Uses a FRESH browser context by default (no cookies: like a logged-out customer or
 an incognito window). Pass --storage-state to capture as a signed-in test account.
@@ -79,6 +82,40 @@ def _all_headers(obj) -> dict:
     except Exception:  # noqa: BLE001
         return dict(obj.headers)
 
+
+# Runs in the page: find text matches and return their boxes in full-page (document) pixels.
+FIND_BOXES_JS = """
+([needles, ci]) => {
+  const dpr = window.devicePixelRatio || 1;
+  const out = {};
+  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement && /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(n.parentElement.tagName))
+      ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+  for (const needle of needles) {
+    const hits = []; const want = ci ? needle.toLowerCase() : needle;
+    for (const node of nodes) {
+      const text = ci ? node.data.toLowerCase() : node.data; let i = text.indexOf(want);
+      while (i >= 0 && hits.length < 50) {
+        const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + needle.length);
+        const rects = [...r.getClientRects()].filter(q => q.width > 0 && q.height > 0);
+        if (rects.length) {
+          const x1 = Math.min(...rects.map(q => q.left)), y1 = Math.min(...rects.map(q => q.top));
+          const x2 = Math.max(...rects.map(q => q.right)), y2 = Math.max(...rects.map(q => q.bottom));
+          const st = getComputedStyle(node.parentElement);
+          const visible = st.visibility !== 'hidden' && st.display !== 'none' && parseFloat(st.opacity || '1') > 0;
+          hits.push({x: Math.round((x1 + scrollX) * dpr), y: Math.round((y1 + scrollY) * dpr),
+                     w: Math.round((x2 - x1) * dpr), h: Math.round((y2 - y1) * dpr), visible,
+                     tag: node.parentElement.tagName.toLowerCase()});
+        }
+        i = text.indexOf(want, i + Math.max(1, want.length));
+      }
+    }
+    out[needle] = hits;
+  }
+  return out;
+}
+"""
 
 SCRIPT_STYLE_RE = re.compile(r"(?is)<(script|style|noscript)\b.*?</\1>")
 
@@ -176,6 +213,7 @@ def main(argv=None) -> int:
         dom = args.out / f"{args.prefix}_dom.html"
         netf = args.out / f"{args.prefix}_network.json"
         grepf = args.out / f"{args.prefix}_grep.json"
+        boxf = args.out / f"{args.prefix}_boxes.json"
 
         # Resolve headers after load (calling all_headers() inside event handlers can reorder events).
         for e in net:
@@ -183,6 +221,14 @@ def main(argv=None) -> int:
             if e.get("_resp") is not None:
                 e["response_headers"] = redact_headers(_all_headers(e["_resp"]))
 
+        boxes = None
+        if args.expect or args.forbid:
+            try:
+                page.evaluate("window.scrollTo(0, 0)")
+                boxes = {"expect": page.evaluate(FIND_BOXES_JS, [args.expect, args.case_insensitive]),
+                         "forbid": page.evaluate(FIND_BOXES_JS, [args.forbid, args.case_insensitive])}
+            except Exception as exc:  # noqa: BLE001 - boxes are a convenience, never block the capture
+                boxes = {"error": str(exc).splitlines()[0], "expect": {}, "forbid": {}}
         page.screenshot(path=str(shot), full_page=True)
         html = page.content()
         dom.write_text(html, encoding="utf-8")
@@ -213,6 +259,19 @@ def main(argv=None) -> int:
                        "text": count_hits(visible_text, args.forbid, args.case_insensitive)},
             "dom_bytes": len(html.encode()), "visible_text_chars": len(visible_text)}
     grepf.write_text(json.dumps(grep, indent=2), encoding="utf-8")
+    if boxes is not None:
+        try:
+            from PIL import Image
+            with Image.open(shot) as im:
+                size = list(im.size)
+        except Exception:  # noqa: BLE001
+            size = None
+        boxf.write_text(json.dumps({"captured_at": now_iso(args.tz), "screenshot": shot.name, "image_size": size,
+                                    "case_insensitive": args.case_insensitive,
+                                    "note": ("Pixel boxes on the full-page screenshot where each string was found in the rendered "
+                                             "page text (x, y, w, h; visible = not hidden by CSS). Observations, not verdicts. "
+                                             "Use with annotate_image.py --from-boxes."),
+                                    **boxes}, indent=2), encoding="utf-8")
 
     if not args.no_manifest:
         common = dict(case_id=args.case, tool="capture_spa.py/playwright-chromium", source="tool",
@@ -223,10 +282,13 @@ def main(argv=None) -> int:
             add_to_manifest(args.out, dom, description="Rendered DOM after load", **common)
             add_to_manifest(args.out, netf, description=f"Network log, {len(net)} requests, redacted", redactions=["sensitive headers/params"], **common)
             add_to_manifest(args.out, grepf, description="expect/forbid hit counts", **common)
+            if boxes is not None:
+                add_to_manifest(args.out, boxf, description="expect/forbid string positions on the screenshot", **common)
         except ValueError as exc:
             print(f"warning: manifest not updated: {exc}", file=sys.stderr)
 
     print(json.dumps({"screenshot": str(shot), "dom": str(dom), "network": str(netf), "grep": str(grepf),
+                      "boxes": str(boxf) if boxes is not None else None,
                       "main_document_status": main_status, "requests": len(net), "navigation_error": nav_error,
                       "expect": grep["expect"]["dom_without_scripts"], "forbid": grep["forbid"]["dom_without_scripts"]}, indent=2))
     return 0 if nav_error is None else 3

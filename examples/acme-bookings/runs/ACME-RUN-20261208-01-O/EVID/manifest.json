@@ -11,7 +11,7 @@
       "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "browser screenshot (mock)",
       "source": "agent",
-      "sha256": "6552ad35cd35c73966c7bb300fa568971f3272b0671d03c6d03626ac4d065191",
+      "sha256": "ee8091fdf4bdba5d789c23cc11e76e292d3df813b58bf9906eb9a340275366ec",
       "actor_role": "customer_test",
       "description": "Booking created",
       "pass_label": "initial",
@@ -26,7 +26,7 @@
       "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "browser screenshot (mock)",
       "source": "agent",
-      "sha256": "0430e2926a9c7ee4dbf39b69a5ef4761ada47984b89e927a62d9cc677bee9c61",
+      "sha256": "9be9b72ff95c26d3fd5d4417608fa77d0e98585eb2e77870506279afc88b4786",
       "actor_role": "customer_test",
       "description": "Checkout",
       "pass_label": "initial",
@@ -41,7 +41,7 @@
       "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "browser screenshot (mock)",
       "source": "agent",
-      "sha256": "11a0a636fa523c37119ca01a8ab12f28d7569e712fd6e86ddde4468d1edb7589",
+      "sha256": "f283d95b38da8721205ce3aa6d29f352654a2ea6f5404d1886c9197e7c44b095",
       "actor_role": "customer_test",
       "description": "Booking AB-000123",
       "pass_label": "initial",
@@ -56,7 +56,7 @@
       "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "browser screenshot (mock)",
       "source": "agent",
-      "sha256": "ff253b34d56e8122c0fc06efc9bb363ac0789b6711c7a28382853d0e81fa073f",
+      "sha256": "66ccbc8920b330515353fff75e0c5bf397f8d3b74cc7548df3cf3a90ee6e4da7",
       "actor_role": "staff-exception",
       "description": "Booking AB-000124 (fresh fixture)",
       "pass_label": "Re-test fresh fixture 2026-12-08",
@@ -83,10 +83,10 @@
       "criterion_ids": [
         "FUN-002-AC03"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "capture_spa.py/playwright-chromium",
       "source": "tool",
-      "sha256": "566bbe2268f10f2f7c4b5ffc7395d3b66deb825a6801ef08657503c2c29b030a",
+      "sha256": "ba3a2ff082a0c29782050ef9c4bd9ea1108fdb81e6a33865e2da8d282d944072",
       "actor_role": "anonymous-fresh-context",
       "description": "Full-page screenshot: Acme Bookings",
       "pass_label": "Re-test fresh fixture 2026-12-08",
@@ -98,7 +98,7 @@
       "criterion_ids": [
         "FUN-002-AC03"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "capture_spa.py/playwright-chromium",
       "source": "tool",
       "sha256": "e18c022e7a339f97d724ac6c9cda8d58d6f2fdd19cabb4bdf49017fa0583e1df",
@@ -113,10 +113,10 @@
       "criterion_ids": [
         "FUN-002-AC03"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "capture_spa.py/playwright-chromium",
       "source": "tool",
-      "sha256": "f36a1eb26c5236c42e3b8742ce5f972a05af05bfaad37019e1ea2dfe18026ef7",
+      "sha256": "be3d403ac51dd55b80068bcec598e1f6872b7235cfe155df1818030e28fc242a",
       "actor_role": "anonymous-fresh-context",
       "description": "Network log, 2 requests, redacted",
       "pass_label": "Re-test fresh fixture 2026-12-08",
@@ -131,12 +131,27 @@
       "criterion_ids": [
         "FUN-002-AC03"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "capture_spa.py/playwright-chromium",
       "source": "tool",
-      "sha256": "cbed2f38a8c4856b5042e556a17ce9f9f883425d0e0ac3cb3557b1b64b469d8f",
+      "sha256": "f021a58b60fcb1ace3c6438692543772a77f4634f179b823e9c3be272e9b4b97",
       "actor_role": "anonymous-fresh-context",
       "description": "expect/forbid hit counts",
+      "pass_label": "Re-test fresh fixture 2026-12-08",
+      "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]"
+    },
+    {
+      "path": "FUN-002_AC03_public_page_boxes.json",
+      "case_id": "FUN-002",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "captured_at": "2026-12-08T10:52:18+01:00",
+      "tool": "capture_spa.py/playwright-chromium",
+      "source": "tool",
+      "sha256": "1f3b06b37bcb2d90709863f47aa5eb52674433815ecd9babb14a44d647c1d709",
+      "actor_role": "anonymous-fresh-context",
+      "description": "expect/forbid string positions on the screenshot",
       "pass_label": "Re-test fresh fixture 2026-12-08",
       "url": "http://127.0.0.1:8765/b/AB-000124?token=[REDACTED]"
     },
@@ -146,10 +161,10 @@
       "criterion_ids": [
         "API-001-AC01"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "api_check.py/urllib",
       "source": "tool",
-      "sha256": "7964c99c33b961d2cad4bdf469c7106d0036fefb1ca590cf859993cef1844d5e",
+      "sha256": "daffb620a29054842afc7a5490b60c2e49b49be0ea483667d098edb74f892cce",
       "actor_role": "anonymous",
       "description": "GET /v1/health \u2192 200",
       "url": "http://127.0.0.1:8765/v1/health"
@@ -160,10 +175,10 @@
       "criterion_ids": [
         "API-001-AC02"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "api_check.py/urllib",
       "source": "tool",
-      "sha256": "22e011ede3a8e935bf68b344e645c3198cd47b06a9a84b64f9b44ae49fda2d2f",
+      "sha256": "9a42d27c88cd78de01c46fe15234f8315f982f4267309d50859ed0ae89e14d98",
       "actor_role": "anonymous",
       "description": "GET /v1/rooms \u2192 401",
       "url": "http://127.0.0.1:8765/v1/rooms"
@@ -174,10 +189,10 @@
       "criterion_ids": [
         "FUN-002-AC04"
       ],
-      "captured_at": "2026-12-08T10:52:21+01:00",
+      "captured_at": "2026-12-08T10:52:18+01:00",
       "tool": "human screenshot + redact_image.py",
       "source": "human",
-      "sha256": "c167a593d9bfa0624cefc87148698f12c4808203ee581785ebe3a665bf01cad1",
+      "sha256": "5bcd6ebee347a473b7c97a2783e4dcf5b2e1cd37350f3007a57caf7a47a61401",
       "actor_role": "human-owner",
       "description": "Inbox list supplied by the human owner",
       "pass_label": "Re-test fresh fixture 2026-12-08",

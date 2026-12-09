@@ -1,0 +1,18 @@
+{
+  "description": "LodgeTesting role guard: keeps the Verifier and Adjudicator blind, keeps EVID/ append-only, and keeps one-time codes out of every agent's reach.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|MultiEdit|Write|NotebookEdit|Grep|Glob|LS|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/integrations/claude/hooks/role_guard.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

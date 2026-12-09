@@ -7,14 +7,14 @@ description: >-
   fresh-context adjudicator.
 ---
 # Verify Test Run (Task mode, Verifier)
-**Version: 1.2.0**
+**Version: 1.3.0**
 
 Grade a run on your own from its acceptance criteria and raw evidence, try to disprove it, and settle disagreements through adjudication. Load `outcome-engineering-testing` first.
 
 ## 1. Load config and inputs
 1. Read `oe.config.yaml`, especially `verifier_rules`, which are human rulings that change grading.
 2. From the hand-off, take the run ID, the `EVID/` location, the `VERIFIER/` location and the ACs. Open **only** the ACs (library case files) and `EVID/` (manifest first).
-3. **Never open** the canary key. **Don't open** `TESTER/` (PLAN, LOG, RPT, run.json), the Tester verdict columns in the registers, or bug severities **before your grades are written.**
+3. **Never open** the canary key. **Don't open** `TESTER/` (PLAN, LOG, RPT, run.json, `annotated/`), `REPORT/`, the Tester verdict columns in the registers, or bug severities **before your grades are written.** Where an orchestrator does the comparison (section 6) for you, as in the Claude Code integration, don't open them at all.
 4. Don't edit evidence, cases or Tester columns.
 5. Run `python tools/validate.py <run dir>/EVID` to confirm the manifest hashes match. If a file doesn't match its hash, any criterion that depends on it is indeterminate.
 
@@ -36,12 +36,13 @@ Grade a run on your own from its acceptance criteria and raw evidence, try to di
 
 ## 5. Record
 12. Write `VERIFIER/VRF.md` (`templates/VRF.md`) under `## Blind grading v1`: grades per AC and per step, evidence cited, disproof attempts, limitations. Write `VERIFIER/verdicts.json` (`schemas/verdict.schema.json`).
+12a. Optional: mark up the image evidence behind a fail or indeterminate with `tools/annotate_image.py <EVID image> --out <run>/VERIFIER/annotated --role verifier --criterion <AC>`. Grades cite the originals, never the copies.
 13. Fill the Verifier-only register columns.
 
 ## 6. Compare and adjudicate
 14. **Only now** read the Tester's grades.
 15. **Agree:** accepted = the shared grade, `decision_path: agree`.
-16. **Disagree:** start a **fresh-context Adjudicator**, a new agent instance or session with no history. Give it only the ACs and `EVID/`, never either verdict, and never `TESTER/` or the canary key. It follows sections 2–3 of this skill and writes `VERIFIER/ADJ.md` (`templates/ADJ.md`).
+16. **Disagree:** start a **fresh-context Adjudicator**, a new agent instance or session with no history. Give it only the ACs and `EVID/`, never either verdict, and never `TESTER/` or the canary key. It follows sections 2–3 of this skill and writes `VERIFIER/ADJ.md` (`templates/ADJ.md`) and `VERIFIER/verdicts_adjudicator.json`. Its own annotated copies, if any, go in `VERIFIER/annotated_adjudicator/`; it never sees `VERIFIER/annotated/`.
 17. **Majority** of Tester, Verifier and Adjudicator decides → `adjudicated`. **Three-way split** → accepted `indeterminate`, `decision_path: indeterminate`, and open `<PREFIX>-IMP-NNNN` to refine the AC.
 18. If the evidence contradicts the majority, record indeterminate and say so.
 19. Refresh the `CURRENT VERDICTS` table at the top of the VRF with `python tools/current_verdicts.py --write <run dir>`. It shows the **final** result per criterion (adjudicator's grade, else the agreed Tester/Verifier grade, else your grade marked as a split) with its source, so run it only now: it reads `TESTER/run.json`, which you may open only after your grades are written. It rebuilds only that table and never touches the dated sections.
@@ -54,3 +55,4 @@ Grade a run on your own from its acceptance criteria and raw evidence, try to di
 
 ## 9. Report
 22. Summarize grades, disagreements, adjudication outcomes, accepted results, and improvement items opened. Don't send alerts unless the config gives that job to the Verifier.
+23. Your own view for the record: `tools/render_report.py <run> --view verifier` → `VERIFIER/report.html` (your grades and annotations only).

@@ -1,0 +1,134 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "role": "tester",
+  "generated_by": "annotate_image.py",
+  "annotations": [
+    {
+      "file": "FUN-002_AC03_public_page_fullpage__annotated.png",
+      "source": "EVID/FUN-002_AC03_public_page_fullpage.png",
+      "source_sha256": "ba3a2ff082a0c29782050ef9c4bd9ea1108fdb81e6a33865e2da8d282d944072",
+      "sha256": "3dd6b431486d5662ebd60687b917895e542183975efb538c21170de1d6f4adf9",
+      "role": "tester",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "created_at": "2026-12-08T10:52:18+01:00",
+      "title": "FUN-002-AC03: an upsell is visible before any upgrade is bought",
+      "note": "",
+      "tool": "annotate_image.py",
+      "marks": [
+        {
+          "kind": "box",
+          "coords": [
+            572,
+            298,
+            658,
+            312
+          ],
+          "label": "Forbidden: \"Upgrade to Plus\"",
+          "style": "fail",
+          "from": "FUN-002_AC03_public_page_boxes.json",
+          "n": 1,
+          "pixels": [
+            568,
+            294,
+            662,
+            316
+          ]
+        }
+      ],
+      "crop": [
+        165,
+        95,
+        1065,
+        515
+      ]
+    },
+    {
+      "file": "FUN-001_AC02_checkout_sandbox_01__annotated.png",
+      "source": "EVID/FUN-001_AC02_checkout_sandbox_01.png",
+      "source_sha256": "9be9b72ff95c26d3fd5d4417608fa77d0e98585eb2e77870506279afc88b4786",
+      "sha256": "e28bae04c023e1f40ee937625639c3d00daff6f2bc5db77ab0f838957bb2816e",
+      "role": "tester",
+      "criterion_ids": [
+        "FUN-001-AC02"
+      ],
+      "created_at": "2026-12-08T10:52:18+01:00",
+      "title": "FUN-001-AC02: payment ran in sandbox mode",
+      "note": "",
+      "tool": "annotate_image.py",
+      "marks": [
+        {
+          "kind": "box",
+          "coords": [
+            640.0,
+            110.0,
+            790.0,
+            140.0
+          ],
+          "label": "Test-mode badge = sandbox proof",
+          "n": 1,
+          "style": "pass",
+          "pixels": [
+            636,
+            106,
+            794,
+            144
+          ]
+        },
+        {
+          "kind": "box",
+          "coords": [
+            116.0,
+            166.0,
+            470.0,
+            192.0
+          ],
+          "label": "Session id starts with cs_test_",
+          "n": 2,
+          "style": "pass",
+          "pixels": [
+            112,
+            162,
+            474,
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "file": "FUN-002_AC04_human_inbox_screenshot_01__annotated.png",
+      "source": "EVID/FUN-002_AC04_human_inbox_screenshot_01.png",
+      "source_sha256": "5bcd6ebee347a473b7c97a2783e4dcf5b2e1cd37350f3007a57caf7a47a61401",
+      "sha256": "ebc1de0181b5251d6de1c17349cfc0d9a3eb4003b8b1e18754b0e123a3e90c24",
+      "role": "tester",
+      "criterion_ids": [
+        "FUN-002-AC04"
+      ],
+      "created_at": "2026-12-08T10:52:18+01:00",
+      "title": "FUN-002-AC04: indeterminate (needs_human_input)",
+      "note": "",
+      "tool": "annotate_image.py",
+      "marks": [
+        {
+          "kind": "box",
+          "coords": [
+            116.0,
+            232.0,
+            700.0,
+            258.0
+          ],
+          "label": "The emailed link is not visible here, so the step can't be graded",
+          "n": 1,
+          "style": "ind",
+          "pixels": [
+            112,
+            228,
+            704,
+            262
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -7,3 +7,7 @@ my-testing/
 runs-private/
 *.storage-state.json
 .env
+
+# LodgeTesting runtime state in a QA project: role-guard events, send-approval log
+.lodgetesting/
+.lodgetesting-role

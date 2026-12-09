@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 (2026-12-09)
+Annotated evidence and run reports
+- New `tools/annotate_image.py`: marked-up **copies** of evidence images (numbered boxes and arrows, a legend, a footer naming the original and its SHA-256). Copies never go in `EVID/`: the Tester's go in `TESTER/annotated/`, the Verifier's in `VERIFIER/annotated/`, the Adjudicator's in `VERIFIER/annotated_adjudicator/`. The tool refuses another role's folder and an original whose hash no longer matches the manifest, crops to the marked area by default, and records every copy in `annotations.json`.
+- New `schemas/annotations.schema.json`. `validate.py` now errors on an annotated copy inside `EVID/`, a copy in another role's folder, a copy that changed, and a copy whose original changed after it was marked.
+- `tools/capture_spa.py` now also writes `<prefix>_boxes.json` (where each `--expect`/`--forbid` string sits on the full-page screenshot), added to the manifest. `annotate_image.py --from-boxes` turns it into marks.
+- New `tools/render_report.py`: one self-contained HTML run report (PDF with `--pdf`) with the final verdict per criterion and its source, steps, evidence thumbnails, every role's annotated copies, bugs, limitations, cleanup and a manifest-hash integrity check. Role views: `--view tester` (labelled unverified) and `--view verifier` (never reads `TESTER/`).
+- `run-test` 1.2.0 (annotate every fail, indeterminate and bug; build the report), `verify-test-run` 1.3.0 (`TESTER/annotated` and `REPORT/` are off-limits; optional Verifier annotations; Adjudicator outputs). `docs/04` (annotated copies, run report) and `docs/07` (folder layout, report phase) updated.
+- The Acme example now ships annotated copies and `REPORT/report.html`, rebuilt by `build_demo_evidence.py`. Rebuilds are reproducible: the builder pins timestamps with `SOURCE_DATE_EPOCH`, which `oe_common.now_iso()` now honours (never set it in a real run).
+Claude
+- LodgeTesting is now a **Claude Code plugin** (`.claude-plugin/plugin.json`, marketplace `lodgecompliance`): the five skills, a `test-cycle` orchestrator skill, `lt-tester` / `lt-verifier` / `lt-adjudicator` subagents (Verifier on a different model by default), a PreToolUse **role guard** hook, and a **human-hooks MCP server**.
+- Role guard (`integrations/claude/hooks/role_guard.py`): keeps the Verifier and Adjudicator out of `TESTER/`, `REPORT/`, the registers and the canary key, keeps the Adjudicator out of the Verifier's files, keeps `EVID/` append-only and every agent out of the one-time-code handoff folder. Logs blocked attempts to `.lodgetesting/guard-events.jsonl`. Documented as defence in depth; the README shows how to run the Verifier where `TESTER/` isn't on disk.
+- Human hooks (`integrations/claude/mcp/human_hooks_server.py`, standard library): `request_otp` asks the human through the client dialog and returns only a handle; `oe_adapter.handoff_otp_provider(handle)` reads the code once and deletes it. `request_send_approval` / `check_send_approval` log every decision to `.lodgetesting/approvals.jsonl` and fail closed. Terminal fallbacks when the client has no dialog.
+- CI: new `integrations/ci/scripts/proven_cases.py` and `run_with_claude.py` (one `claude -p` session per role; refuses to start a grader where `TESTER/` exists). `scheduled-suite.yml` now runs tester, verifier, compare, adjudicator (on splits) and report jobs on separate runners and uploads the annotated report with `junit.xml`.
+- No changes to existing schemas' required fields. README status is v0.4.0.
+
 ## 0.3.2 (2026-12-08)
 - `SECURITY.md`: the private vulnerability-reporting contact is now **hello@lodgecompliance.com**, plus a short list of what to include in a report. The existing "acknowledge within 5 business days" wording is kept. This closes the earlier SECURITY.md contact TODO.
 - `integrations/ci`: `your-org` stays a placeholder, but the comments in `scheduled-suite.yml` and the README now say it is for adopters to replace with their GitHub org/repo (no longer marked TODO).
