@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
-SERVER = {"name": "lodgetesting-human-hooks", "version": "0.4.0"}
+SERVER = {"name": "lodgetesting-human-hooks", "version": "0.4.1"}
 
 
 def otp_dir() -> Path:

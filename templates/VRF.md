@@ -26,6 +26,7 @@ Final result per criterion: the adjudicator's grade if there is one, else the gr
 |---|---|
 
 ### Disproof attempts
+<!-- Optional marked-up copies of the evidence behind your grades: VERIFIER/annotated/ (tools/annotate_image.py --role verifier). Cite the originals. -->
 
 ### Limitations
 

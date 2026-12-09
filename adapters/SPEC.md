@@ -52,6 +52,8 @@ Codes are the most sensitive thing an agent touches. The handoff must:
 
 `method: none` is allowed only for apps without OTP.
 
+**Claude Code:** the LodgeTesting plugin's `human-hooks` MCP server implements this handoff. Its `request_otp` tool asks the human through the client dialog and returns only a handle; `oe_adapter.handoff_otp_provider(handle)` is the `otp_provider` that reads the code once, deletes it, refuses it after `LODGETESTING_OTP_TTL` seconds and times out to `needs_human_input`. See [integrations/claude](../integrations/claude/README.md#one-time-codes-and-send-approvals).
+
 ## 4. Sandbox payments
 
 `payments.sandbox` must be `true`. The schema won't accept anything else. List concrete `sandbox_proof` signals, such as:

@@ -38,6 +38,7 @@ The shared method lives in [`skills/outcome-engineering-testing`](../skills/outc
 7. **Verify.** The Verifier grades blind, tries to disprove the result, and writes the VRF.
 8. **Adjudicate.** Splits go to a fresh-context Adjudicator, who writes the ADJ. The majority decides. A three-way split is accepted as indeterminate.
 9. **Record.** Accepted results go to the Runs register. Defects go to the Bug register. Only Critical or guardrail findings raise alerts.
+9a. **Report.** Marked-up copies of the screenshots behind fails, indeterminates and bugs (`tools/annotate_image.py`, never in `EVID/`) and one HTML/PDF run report with verdicts and images (`tools/render_report.py`) make the result readable by people who weren't there ([docs/04](04-evidence-standards.md#annotated-copies-for-people-not-for-grading)).
 10. **Recover indeterminates.** Re-capture evidence, or re-test on a fresh fixture, or ask the human an escalation question.
 11. **Learn.** Bugs, splits, flaky cases and canary drops open improvement items. These close only after a validated retest.
 12. **Clean up.** Every test artifact created in a real environment is on the cleanup list until it's removed.

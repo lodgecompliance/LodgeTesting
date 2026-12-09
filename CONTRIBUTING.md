@@ -14,7 +14,11 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r tools/requirements.txt && python -m playwright install chromium
 python -m pytest tools/tests -q
 python tools/validate.py examples/acme-bookings templates
+claude plugin validate .            # if you changed .claude-plugin/ or integrations/claude/ (needs the Claude Code CLI)
 ```
+
+- Rebuild the example run with `python examples/acme-bookings/demo/build_demo_evidence.py` after changing a tool that writes evidence, annotations or the report. It pins timestamps with `SOURCE_DATE_EPOCH`, so only real changes show up in the diff. Never set `SOURCE_DATE_EPOCH` in a real run.
+- A release bumps `version` in `.claude-plugin/plugin.json` together with the README status line and `CHANGELOG.md`.
 
 ## Pull requests
 1. One topic per PR. Include tests for tool changes.

@@ -74,3 +74,6 @@ Canary cases have a known answer, known-pass or planted-flaw, stored only in the
 | No verdict at all | `<error type="ungraded" message="ungraded: … It is not a pass.">`, for every criterion the run's cases (or its steps in `run.json`) define but that has no Verifier or Adjudicator grade |
 
 JUnit has no "inconclusive". Most tools that need one map it to *skipped*; the default here is `error` so a CI gate that fails on errors keeps "indeterminate is never a pass". With `skipped` it shows as neutral or green in most CI systems, so choose that on purpose. The `[[ATTACHMENT|…]]` line is a convention several CI systems read, not part of the JUnit schema. An ungraded criterion is always an `error`, whatever `--indeterminate-as` says, so a CI gate never turns green because a check was forgotten.
+
+## Run report
+`tools/render_report.py RUN_DIR [--pdf]` shows the same final results as the `CURRENT VERDICTS` table and the JUnit export, in one HTML (or PDF) page for people: each criterion's verdict and its source, the evidence with thumbnails, and every role's annotated copies. A split still pending adjudication is flagged at the top. See [docs/04](04-evidence-standards.md#run-report).

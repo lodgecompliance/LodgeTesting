@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-09)
+Documentation for everything 0.4.0 added. No code changes.
+- `docs/01` (report step), `docs/02` (access matrix rows for each role's annotated folder and `REPORT/`, and what "after grading only" means with an orchestrator), `docs/03` (run report), `docs/05` (OTP and send approvals through the Claude human hooks), `docs/08` (annotated folders and `REPORT/` in each backend's access separation), `docs/09` (glossary: annotated copy, boxes file, human hooks, orchestrator, role guard, run report).
+- `integrations/README.md` (reporting tools for every integration; Claude plugin and CI rows), `skills/README.md` (`test-cycle`; plugin install), `adapters/SPEC.md` (`handoff_otp_provider`), `templates/README.md`, `RPT.md`, `VRF.md`, `bug-report.md` (where annotated copies go), `examples/acme-bookings/README.md` (annotated copies, report, reproducible rebuilds), `tools/README.md` (`oe_common.now_iso` and `SOURCE_DATE_EPOCH`), `CONTRIBUTING.md` (`claude plugin validate`, example rebuilds, version bumps).
+- Version 0.4.1 in the README status line and `.claude-plugin/plugin.json`.
+
 ## 0.4.0 (2026-12-09)
 Annotated evidence and run reports
 - New `tools/annotate_image.py`: marked-up **copies** of evidence images (numbered boxes and arrows, a legend, a footer naming the original and its SHA-256). Copies never go in `EVID/`: the Tester's go in `TESTER/annotated/`, the Verifier's in `VERIFIER/annotated/`, the Adjudicator's in `VERIFIER/annotated_adjudicator/`. The tool refuses another role's folder and an original whose hash no longer matches the manifest, crops to the marked area by default, and records every copy in `annotations.json`.

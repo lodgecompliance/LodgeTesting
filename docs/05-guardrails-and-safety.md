@@ -35,7 +35,8 @@ When one fires, stop, log it, clean up where it's safe, and alert if it's guardr
 
 ## Secrets
 - Passwords come from a vault or secret store at runtime, never from prompts, files in the repo, or memory.
-- OTPs: see the [adapter spec](../adapters/SPEC.md#otp-handoff). Never put a code in a chat message, LOG, RPT, commit, screenshot or memory store.
+- OTPs: see the [adapter spec](../adapters/SPEC.md#3-otp-handoff). In Claude Code, the human-hooks MCP server's `request_otp` tool asks the human and hands the agent only a handle; the adapter's `handoff_otp_provider(handle)` reads the code once and deletes it, and the role guard keeps every agent out of the handoff folder ([integrations/claude](../integrations/claude/README.md#one-time-codes-and-send-approvals)).
+- Send approvals in Claude Code go through `request_send_approval`, which logs every decision to `.lodgetesting/approvals.jsonl` and never approves on its own. Never put a code in a chat message, LOG, RPT, commit, screenshot or memory store.
 - Tokens in captured network traffic are redacted by `capture_spa.py`.
 
 ## Prompt-injection hygiene
