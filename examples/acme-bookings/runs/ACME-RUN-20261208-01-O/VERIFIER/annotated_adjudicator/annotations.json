@@ -1,0 +1,86 @@
+{
+  "run_id": "ACME-RUN-20261208-01-O",
+  "role": "adjudicator",
+  "generated_by": "annotate_image.py",
+  "annotations": [
+    {
+      "file": "FUN-002_AC03_public_page_fullpage__annotated.png",
+      "source": "EVID/FUN-002_AC03_public_page_fullpage.png",
+      "source_sha256": "ba3a2ff082a0c29782050ef9c4bd9ea1108fdb81e6a33865e2da8d282d944072",
+      "sha256": "a2daaf105aaa4c5b306f2076b32fc728e2259c2b784c6ccfbb0b1baafa0955b1",
+      "role": "adjudicator",
+      "criterion_ids": [
+        "FUN-002-AC03"
+      ],
+      "created_at": "2026-12-08T10:52:18+01:00",
+      "title": "Adjudicator: the forbidden string is rendered and visible (DOM counts agree)",
+      "note": "",
+      "tool": "annotate_image.py",
+      "marks": [
+        {
+          "kind": "box",
+          "coords": [
+            572,
+            298,
+            658,
+            312
+          ],
+          "label": "Forbidden: \"Upgrade to Plus\"",
+          "style": "fail",
+          "from": "FUN-002_AC03_public_page_boxes.json",
+          "n": 1,
+          "pixels": [
+            568,
+            294,
+            662,
+            316
+          ]
+        },
+        {
+          "kind": "box",
+          "coords": [
+            339,
+            222,
+            457,
+            239
+          ],
+          "label": "Expected: \"Manage booking\"",
+          "style": "info",
+          "from": "FUN-002_AC03_public_page_boxes.json",
+          "n": 2,
+          "pixels": [
+            335,
+            218,
+            461,
+            243
+          ]
+        },
+        {
+          "kind": "box",
+          "coords": [
+            535,
+            119,
+            699,
+            155
+          ],
+          "label": "Expected: \"AB-000124\"",
+          "style": "info",
+          "from": "FUN-002_AC03_public_page_boxes.json",
+          "n": 3,
+          "pixels": [
+            531,
+            115,
+            703,
+            159
+          ]
+        }
+      ],
+      "crop": [
+        69,
+        0,
+        969,
+        441
+      ]
+    }
+  ]
+}

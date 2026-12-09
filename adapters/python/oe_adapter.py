@@ -43,6 +43,41 @@ def terminal_send_approver(recipient: str, summary: str) -> bool:
     return ans.strip().lower() == "yes"
 
 
+def _otp_dir() -> Path:
+    import tempfile
+    return Path(os.environ.get("LODGETESTING_OTP_DIR") or
+                os.path.join(tempfile.gettempdir(), f"lodgetesting-otp-{os.getuid() if hasattr(os, 'getuid') else 'user'}"))
+
+
+def handoff_otp_provider(handle: str, wait_s: float = 180.0, poll_s: float = 1.0) -> Callable[[str], str]:
+    """OTP provider for the Claude human-hooks MCP server (integrations/claude/mcp).
+
+    The agent calls the MCP tool request_otp, gets a HANDLE (never the code), and starts the adapter
+    with handoff_otp_provider(handle). This reads the code once from the private handoff file,
+    deletes the file, and refuses an expired code. It waits up to wait_s for a human who is still
+    typing the code in their own terminal (`human_hooks_server.py --provide <handle>`).
+    """
+    if not re.fullmatch(r"otp-[0-9a-f]{16}", handle or ""):
+        raise GuardrailViolation("invalid OTP handle")
+
+    def provider(purpose: str) -> str:
+        import time as _t
+        p = _otp_dir() / f"{handle}.code"
+        deadline = _t.time() + wait_s
+        while not p.is_file():
+            if _t.time() > deadline:
+                raise GuardrailViolation(f"no code arrived for {purpose}; mark step indeterminate: needs_human_input")
+            _t.sleep(poll_s)
+        try:
+            expires, code = p.read_text().split("\n", 1)
+        finally:
+            p.unlink(missing_ok=True)
+        if _t.time() > int(expires):
+            raise GuardrailViolation("the one-time code expired before use; ask the human again")
+        return code.strip()
+    return provider
+
+
 def refuse_otp(purpose: str) -> str:
     raise GuardrailViolation(f"no human available for OTP ({purpose}); mark step indeterminate: needs_human_input")
 

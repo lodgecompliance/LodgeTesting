@@ -1,0 +1,45 @@
+{
+  "captured_at": "2026-12-08T10:52:18+01:00",
+  "screenshot": "FUN-002_AC03_public_page_fullpage.png",
+  "image_size": [
+    1366,
+    900
+  ],
+  "case_insensitive": false,
+  "note": "Pixel boxes on the full-page screenshot where each string was found in the rendered page text (x, y, w, h; visible = not hidden by CSS). Observations, not verdicts. Use with annotate_image.py --from-boxes.",
+  "expect": {
+    "Manage booking": [
+      {
+        "x": 339,
+        "y": 222,
+        "w": 118,
+        "h": 17,
+        "visible": true,
+        "tag": "a"
+      }
+    ],
+    "AB-000124": [
+      {
+        "x": 535,
+        "y": 119,
+        "w": 164,
+        "h": 36,
+        "visible": true,
+        "tag": "h1"
+      }
+    ]
+  },
+  "forbid": {
+    "Upgrade to Plus": [
+      {
+        "x": 572,
+        "y": 298,
+        "w": 86,
+        "h": 14,
+        "visible": true,
+        "tag": "a"
+      }
+    ],
+    "$49.00": []
+  }
+}

@@ -52,5 +52,9 @@ def test_capture_local_spa(tmp_path):
     for secret in ("SECRET123", "SECRETBEARER", "SECRETCOOKIE", "999999"):
         assert secret not in blob, secret
     m = json.loads((evid / "manifest.json").read_text())
-    assert len(m["files"]) == 4 and all(f["case_id"] == "FUN-016" for f in m["files"])
+    assert len(m["files"]) == 5 and all(f["case_id"] == "FUN-016" for f in m["files"])
+    boxes = json.loads((evid / "FUN-016_AC02_public_page_boxes.json").read_text())
+    hit = boxes["expect"]["Manage booking"][0]
+    assert hit["visible"] and hit["w"] > 20 and hit["h"] > 5 and boxes["forbid"]["$49.00"] == []
+    assert boxes["screenshot"] == "FUN-016_AC02_public_page_fullpage.png" and boxes["image_size"][0] == 1366
     assert run_tool("validate.py", evid).returncode == 0

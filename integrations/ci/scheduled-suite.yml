@@ -1,5 +1,7 @@
 # Example: scheduled regression suite for YOUR app (copy to .github/workflows/ in your private QA repo).
-# Runs proven cases + canaries, validates evidence, grades with a separate Verifier job, alerts on P1 only.
+# Runs proven cases + canaries with Claude Code agents, validates evidence, grades blind on a separate runner,
+# adjudicates splits on another fresh runner, then publishes the annotated HTML/PDF report and JUnit results.
+# Each role runs on its own machine, so blindness is enforced by what is on disk, not only by instructions.
 name: oe-scheduled-suite
 on:
   schedule:
@@ -7,6 +9,11 @@ on:
   workflow_dispatch: {}
 
 concurrency: { group: oe-suite, cancel-in-progress: false }   # one browser-driving run at a time
+
+env:
+  LT_REPO: your-org/LodgeTesting   # "your-org" is a placeholder: replace with your GitHub org/repo (or lodgecompliance/LodgeTesting)
+  TESTER_MODEL: ""                  # optional, e.g. a larger model; empty = Claude Code default
+  VERIFIER_MODEL: sonnet            # give the Verifier a DIFFERENT model from the Tester (docs/02)
 
 jobs:
   tester:
@@ -17,33 +24,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
+        with: { repository: "${{ env.LT_REPO }}", path: oe }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
       - run: pip install -r oe/tools/requirements.txt && python -m playwright install --with-deps chromium
+      - run: npm install -g @anthropic-ai/claude-code
       - id: scaffold
         run: |
-          RUN_ID=$(python oe/tools/new_run.py --root runs --config oe.config.yaml --type S \
-                   --cases "$(python scripts/proven_cases.py)" | head -1)
+          # Scheduled suites must not include OTP or send-approval steps (no human online).
+          CASES=$(python oe/integrations/ci/scripts/proven_cases.py --cases-dir cases --explain)
+          RUN_ID=$(python oe/tools/new_run.py --root runs --cases-dir cases --config oe.config.yaml --type S \
+                   --cases "$CASES" | head -1)
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
-      - name: Execute suite (your Tester agent or scripted checks)
+      - name: Tester (Claude Code, lt-tester agent)
         env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           YOURAPP_CUSTOMER_TEST_PASSWORD: ${{ secrets.YOURAPP_CUSTOMER_TEST_PASSWORD }}
           YOURAPP_API_KEY: ${{ secrets.YOURAPP_API_KEY }}
-        run: |
-          # Scheduled suites must not include OTP or send-approval steps (no human online).
-          # Cases with human_touchpoints are excluded by scripts/proven_cases.py.
-          python scripts/run_suite.py --run runs/${{ steps.scaffold.outputs.run_id }}
+        run: python oe/integrations/ci/scripts/run_with_claude.py tester --run runs/${{ steps.scaffold.outputs.run_id }} --lt oe ${{ env.TESTER_MODEL && format('--model {0}', env.TESTER_MODEL) || '' }}
       - run: python oe/tools/validate.py runs/${{ steps.scaffold.outputs.run_id }}
       - uses: actions/upload-artifact@v4
         with:
           name: evid-${{ steps.scaffold.outputs.run_id }}
-          path: runs/${{ steps.scaffold.outputs.run_id }}/EVID      # EVID only: the Verifier job never gets TESTER/
+          path: runs/${{ steps.scaffold.outputs.run_id }}/EVID      # EVID only: graders never get TESTER/
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: tester-${{ steps.scaffold.outputs.run_id }}
-          path: runs/${{ steps.scaffold.outputs.run_id }}/TESTER
+          path: runs/${{ steps.scaffold.outputs.run_id }}/TESTER    # includes TESTER/annotated
           retention-days: 30
 
   verifier:
@@ -53,41 +63,91 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "cases\noe.config.yaml" }
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
+        with: { repository: "${{ env.LT_REPO }}", path: oe }
       - uses: actions/download-artifact@v4
         with: { name: "evid-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/EVID" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r oe/tools/requirements.txt
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r oe/tools/requirements.txt && npm install -g @anthropic-ai/claude-code
       - run: python oe/tools/validate.py runs/${{ needs.tester.outputs.run_id }}/EVID
-      - name: Blind grading (Verifier agent; different model/provider recommended)
-        env: { VERIFIER_API_KEY: "${{ secrets.VERIFIER_API_KEY }}" }
-        run: python scripts/verify.py --run runs/${{ needs.tester.outputs.run_id }} --cases cases
+      - name: Blind grading (Claude Code, lt-verifier agent, different model)
+        env: { ANTHROPIC_API_KEY: "${{ secrets.VERIFIER_API_KEY || secrets.ANTHROPIC_API_KEY }}" }
+        run: python oe/integrations/ci/scripts/run_with_claude.py verifier --run runs/${{ needs.tester.outputs.run_id }} --lt oe --model ${{ env.VERIFIER_MODEL }}
       - uses: actions/upload-artifact@v4
         with: { name: "verifier-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/VERIFIER" }
 
-  compare-and-alert:
+  compare:
     needs: [tester, verifier]
+    runs-on: ubuntu-latest
+    outputs:
+      splits: ${{ steps.decide.outputs.splits }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: "${{ env.LT_REPO }}", path: oe }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "*-${{ needs.tester.outputs.run_id }}", path: dl }
+      - id: decide
+        run: |
+          R=runs/${{ needs.tester.outputs.run_id }}; mkdir -p $R/EVID $R/TESTER $R/VERIFIER
+          cp -r dl/evid-*/. $R/EVID/; cp -r dl/tester-*/. $R/TESTER/; cp -r dl/verifier-*/. $R/VERIFIER/
+          pip install pyyaml jsonschema
+          python oe/integrations/plain-python/oe_loop.py decide --run $R | tee decision.json
+          SPLITS=$(python -c "import json;r=json.load(open('$R/TESTER/run.json'));d={x['step']:x for x in json.load(open('decision.json'))};print(' '.join(c for s in r['steps'] if d.get(s['n'],{}).get('decision_path')=='needs_adjudication' for c in s.get('criteria',[])))")
+          echo "splits=$SPLITS" >> "$GITHUB_OUTPUT"
+
+  adjudicator:
+    needs: [tester, compare]
+    if: needs.compare.outputs.splits != ''
+    runs-on: ubuntu-latest         # fresh machine: only the criteria and EVID/, never either verdict
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "cases\noe.config.yaml" }
+      - uses: actions/checkout@v4
+        with: { repository: "${{ env.LT_REPO }}", path: oe }
+      - uses: actions/download-artifact@v4
+        with: { name: "evid-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/EVID" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r oe/tools/requirements.txt && npm install -g @anthropic-ai/claude-code
+      - name: Adjudicate splits (Claude Code, lt-adjudicator agent)
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: python oe/integrations/ci/scripts/run_with_claude.py adjudicator --run runs/${{ needs.tester.outputs.run_id }} --lt oe --criteria ${{ needs.compare.outputs.splits }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "adjudicator-${{ needs.tester.outputs.run_id }}", path: "runs/${{ needs.tester.outputs.run_id }}/VERIFIER" }
+
+  report:
+    needs: [tester, compare, adjudicator]
+    if: always() && needs.compare.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { repository: your-org/LodgeTesting, path: oe }   # "your-org" is a placeholder: replace with your GitHub org/repo
+        with: { repository: "${{ env.LT_REPO }}", path: oe }
       - uses: actions/download-artifact@v4
         with: { pattern: "*-${{ needs.tester.outputs.run_id }}", path: dl }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r oe/tools/requirements.txt && python -m playwright install --with-deps chromium
       - run: |
-          R=runs/${{ needs.tester.outputs.run_id }}; mkdir -p $R
-          cp -r dl/evid-*/. $R/EVID/ 2>/dev/null || mkdir -p $R/EVID
-          mkdir -p $R/TESTER $R/VERIFIER && cp -r dl/tester-*/. $R/TESTER/ && cp -r dl/verifier-*/. $R/VERIFIER/
-          pip install pyyaml jsonschema
-          python oe/integrations/plain-python/oe_loop.py decide --run $R | tee decision.json
-          # Splits → start the adjudicator job (fresh context) here, then record results in registers.
-          # Final results as JUnit XML for your CI's test report. Indeterminate = error (never a pass);
-          # use --indeterminate-as skipped if you want it neutral instead. Re-run after adjudication.
+          R=runs/${{ needs.tester.outputs.run_id }}; mkdir -p $R/EVID $R/TESTER $R/VERIFIER
+          cp -r dl/evid-*/. $R/EVID/; cp -r dl/tester-*/. $R/TESTER/; cp -r dl/verifier-*/. $R/VERIFIER/
+          [ -d dl/adjudicator-${{ needs.tester.outputs.run_id }} ] && cp -r dl/adjudicator-*/. $R/VERIFIER/ || true
+          python oe/tools/current_verdicts.py --write $R
+          # Final results as JUnit XML. Indeterminate = error (never a pass); ungraded criteria are errors too.
           python oe/tools/export_junit.py $R --indeterminate-as error -o junit.xml
-      - uses: actions/upload-artifact@v4          # or feed junit.xml to your test-report action
-        with: { name: "junit-${{ needs.tester.outputs.run_id }}", path: junit.xml }
+          # One HTML (+ PDF) report: final verdicts, screenshots and every role's annotated copies.
+          python oe/tools/render_report.py $R --pdf
+          python oe/tools/validate.py $R
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ needs.tester.outputs.run_id }}
+          path: |
+            runs/${{ needs.tester.outputs.run_id }}/REPORT
+            junit.xml
       - name: Alert on P1 / guardrail events only
         env:
           OE_ALERT_WEBHOOK_URL: ${{ secrets.OE_ALERT_WEBHOOK_URL }}
-        run: python scripts/alert_if_critical.py --config oe.config.yaml   # wraps oe/tools/alert.py
+        run: python scripts/alert_if_critical.py --config oe.config.yaml   # yours: wraps oe/tools/alert.py

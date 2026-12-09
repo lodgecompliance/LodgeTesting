@@ -22,7 +22,11 @@ runs/
     run.json                 # run record (schemas/run.schema.json). Tester verdicts live here, so keep it out of the Verifier's view (see below)
     EVID/                    # raw evidence + manifest.json. The Verifier reads this.
     TESTER/                  # PLAN.md, LOG.md, RPT.md. The Verifier does not open these before grading.
+      annotated/             # the Tester's marked-up copies of evidence images + annotations.json
     VERIFIER/                # VRF.md, verdicts.json, ADJ.md. Written by the Verifier and Adjudicator.
+      annotated/             # the Verifier's marked-up copies (never shown to the Adjudicator)
+      annotated_adjudicator/ # the Adjudicator's marked-up copies
+    REPORT/                  # report.html (+ .pdf): built after verification by render_report.py
 ```
 `new_run.py` places `run.json` at `TESTER/run.json` so that "don't open `TESTER/`" covers it.
 
@@ -42,6 +46,7 @@ runs/
    - Each loop asks the Verifier to **re-grade only the affected steps**, in a new dated VRF section.
 9. **Record.** Update the Runs register (accepted result, decision path, canary result) and the Bug register.
 10. **Maturity.** Add 1 to consecutive agreeing runs on `agree`, and reset to 0 on `adjudicated` or `indeterminate`.
+10a. **Report.** `tools/render_report.py <run> [--pdf]` writes `REPORT/report.html`: final verdicts, screenshots and every role's annotated copies (docs/04). Rebuild it after any re-grade.
 11. **Cleanup.** Work through the cleanup list. Anything that remains is reported in the RPT, with the owner's approval to leave it.
 12. **Close.** Set run status to `closed`.
 

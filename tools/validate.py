@@ -8,7 +8,7 @@
   validate.py --kind test-case some.yaml      # force a schema
   validate.py --config oe.config.yaml --scan runs/X   # scan evidence text for forbidden data
 
-Kinds: config, adapter, test-case, run, verdict, bug, manifest.
+Kinds: config, adapter, test-case, run, verdict, bug, manifest, annotations.
 Exit code 0 = no errors (warnings allowed unless --strict), 1 = errors.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from oe_common import RUN_ID_RE, SCHEMA_DIR, TEMPLATE_DIR, VERDICT_WORDS, sha256
 
 SCHEMAS = {"config": "config.schema.json", "adapter": "adapter.schema.json", "test-case": "test-case.schema.json",
            "run": "run.schema.json", "verdict": "verdict.schema.json", "bug": "bug.schema.json",
-           "manifest": "evidence-manifest.schema.json"}
+           "manifest": "evidence-manifest.schema.json", "annotations": "annotations.schema.json"}
 TEXT_EXT = {".html", ".htm", ".json", ".txt", ".md", ".csv", ".log", ".xml", ".yaml", ".yml", ".har", ".eml"}
 # Evidence files that are empty or too small to be real captures (warning only).
 SMALL_BINARY_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf"}
@@ -75,6 +75,8 @@ def detect_kind(path: Path, data) -> str | None:
     n = path.name
     if n == "manifest.json":
         return "manifest"
+    if n == "annotations.json":
+        return "annotations"
     if n.endswith("config.yaml") or n.endswith("config.yml"):
         return "config"
     if n in ("adapter.yaml", "adapter.yml"):
@@ -180,6 +182,8 @@ def check_evid(evid: Path, rep: Report, forbidden: dict | None, run_id: str | No
             rep.warn(evid, f"empty evidence file (0 bytes): {rel}")
         elif p.suffix.lower() in SMALL_BINARY_EXT and size < SMALL_BINARY_BYTES:
             rep.warn(evid, f"trivially small evidence file ({size} bytes): {rel}")
+        if "__annotated" in p.stem:
+            rep.err(evid, f"annotated copy inside EVID (move it to TESTER/annotated or VERIFIER/annotated): {rel}")
         if VERDICT_WORDS.search(p.stem):
             rep.warn(evid, f"verdict-like word in evidence file name (EVID must hold raw evidence only): {rel}")
         if p.suffix.lower() in TEXT_EXT:
@@ -313,9 +317,54 @@ def check_run(run_dir: Path, rep: Report, forbidden: dict | None):
             acts = run.get("actors", {})
             if acts.get("tester") and acts.get("tester") == acts.get("verifier"):
                 rep.err(run_json, "tester and verifier must be different actors")
+    check_annotations(run_dir, rep)
+
     for bad in run_dir.rglob("*"):
         if "canary" in bad.name.lower() and "key" in bad.name.lower():
             rep.err(bad, "canary key must never be inside a run folder")
+
+
+ANNOTATION_DIRS = {"TESTER/annotated": ("tester",), "VERIFIER/annotated": ("verifier",),
+                   "VERIFIER/annotated_adjudicator": ("adjudicator",), "REPORT/annotated": ("human",)}
+
+
+def check_annotations(run_dir: Path, rep: Report):
+    """Annotated copies: right folder for the role, source still matches its manifest hash, copy unchanged."""
+    man_path = run_dir / "EVID" / "manifest.json"
+    try:
+        man = {f["path"]: f.get("sha256") for f in json.loads(man_path.read_text()).get("files", [])} if man_path.is_file() else {}
+    except Exception:  # noqa: BLE001 - check_evid reports the parse error
+        man = {}
+    for idx in sorted(run_dir.rglob("annotations.json")):
+        folder = idx.parent.relative_to(run_dir).as_posix()
+        if folder.startswith("EVID"):
+            rep.err(idx, "annotations belong outside EVID/")
+            continue
+        _, data = schema_check(idx, "annotations", rep)
+        if not isinstance(data, dict):
+            continue
+        roles = ANNOTATION_DIRS.get(folder)
+        if roles and data.get("role") not in roles:
+            rep.err(idx, f"{folder}/ is for {roles[0]} annotations, not {data.get('role')}")
+        listed = set()
+        for a in data.get("annotations", []):
+            listed.add(a.get("file"))
+            f = idx.parent / a.get("file", "")
+            if not f.is_file():
+                rep.err(idx, f"annotated copy missing: {a.get('file')}")
+            elif a.get("sha256") and sha256_file(f) != a["sha256"]:
+                rep.err(idx, f"annotated copy changed after it was made: {a.get('file')}")
+            src = str(a.get("source", ""))
+            rel = src[5:] if src.startswith("EVID/") else None
+            if rel is None:
+                rep.warn(idx, f"{a.get('file')} is not derived from EVID/ ({src})")
+            elif rel not in man:
+                rep.err(idx, f"{a.get('file')}: source {src} is not in EVID/manifest.json")
+            elif man[rel] and man[rel] != a.get("source_sha256"):
+                rep.err(idx, f"{a.get('file')}: source {src} changed since it was annotated (re-annotate from the current file)")
+        for p in sorted(idx.parent.glob("*__annotated*")):
+            if p.name not in listed:
+                rep.warn(idx, f"annotated copy not listed in annotations.json: {p.name}")
 
 
 def check_registers(reg_dir: Path, rep: Report):

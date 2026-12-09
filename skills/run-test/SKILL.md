@@ -7,7 +7,7 @@ description: >-
   Verifier.
 ---
 # Run Test (Task mode, Tester)
-**Version: 1.1.0**
+**Version: 1.2.0**
 
 Run cases from the library, capture raw evidence, grade each criterion, log everything, and hand off to the Verifier **without** your verdict. Load `outcome-engineering-testing` first.
 
@@ -34,8 +34,8 @@ Run cases from the library, capture raw evidence, grade each criterion, log ever
 
 ## 4. Execute
 13. Run each step within its guardrail level. Use **one browser-driving session at a time**. API checks may use limited concurrency.
-14. **Evidence:** proportionate: prefer a system-generated record (API response, DB query, log line) over a screenshot, and screenshot when the visual itself is the source of truth. Raw only, in `EVID/`, named `<CASE>[_<ACnn>][_qualifier]_<what>_<nn>.<ext>`, with no verdict words. For SPA pages, run `tools/capture_spa.py` with the AC's `expect`/`forbid` strings. Redact images with `tools/redact_image.py`. Add every file to the manifest (`tools/manifest.py add`).
-15. **OTP:** request the code from the human through the handoff hook, enter it, then forget it. Never write it to the LOG, RPT, memory, a commit or chat. Black it out if it appears in a screenshot.
+14. **Evidence:** proportionate: prefer a system-generated record (API response, DB query, log line) over a screenshot, and screenshot when the visual itself is the source of truth. Raw only, in `EVID/`, named `<CASE>[_<ACnn>][_qualifier]_<what>_<nn>.<ext>`, with no verdict words. For SPA pages, run `tools/capture_spa.py` with the AC's `expect`/`forbid` strings (it also writes `<prefix>_boxes.json`, where each string sits on the screenshot). Redact images with `tools/redact_image.py`. Add every file to the manifest (`tools/manifest.py add`).
+15. **OTP:** request the code from the human through the handoff hook (in Claude Code: the `request_otp` tool, which returns a handle, never the code), enter it, then forget it. Never write it to the LOG, RPT, memory, a commit or chat. Black it out if it appears in a screenshot.
 16. **Fixtures:** record every artifact you create (record IDs, public links, sent status) in the LOG's cleanup list right away.
 17. **LOG:** append numbered items with the time (owner's time zone, with offset), account role, action, interventions, approvals received (who and what, never codes), stop events and cleanup.
 18. If a stop condition fires: stop, log it, clean up where it's safe, and alert if it's guardrail-class.
@@ -45,9 +45,10 @@ Run cases from the library, capture raw evidence, grade each criterion, log ever
 20. Security passes get a residual-uncertainty note.
 21. **RPT:** a current-results table at the top, then append-only dated sections (`## Tester verdicts v1`). Include bugs, limitations and cleanup status.
 22. Fill `TESTER/run.json` and add a row to the Runs register.
+22a. **Annotated copies** for people reading the result: for every fail, every indeterminate and every bug, mark up the image evidence that shows it with `tools/annotate_image.py <EVID image> --out <run>/TESTER/annotated --role tester --criterion <AC>` (`--from-boxes <prefix>_boxes.json` highlights the strings `capture_spa.py` found; `--box x1,y1,x2,y2:label` marks anything else). Copies never go in `EVID/`, and grades and bugs still cite the **original** file. Optionally build your own unverified view: `tools/render_report.py <run> --view tester`.
 
 ## 6. Raise bugs
-23. Each failed AC that points to a product defect becomes the next `<PREFIX>-BUG-NNNN` (`templates/bug-report.md` + a Bug register row): source run ID and document, case and AC, role, environment, severity (P1–P4, or CVSS v4.0 for security), **observation vs hypothesis**, repro steps, expected vs actual, evidence files, impact, recommendation. Don't write in Verifier-only columns.
+23. Each failed AC that points to a product defect becomes the next `<PREFIX>-BUG-NNNN` (`templates/bug-report.md` + a Bug register row): source run ID and document, case and AC, role, environment, severity (P1–P4, or CVSS v4.0 for security), **observation vs hypothesis**, repro steps, expected vs actual, evidence files (the originals), impact, recommendation. Point to the annotated copy in the bug's evidence notes where one helps. Don't write in Verifier-only columns.
 24. Findings that aren't failures of an AC but are still defects (for example wrong media on a page) can be raised as bugs with severity, linked to the run.
 
 ## 7. Alerts
@@ -67,3 +68,4 @@ Run cases from the library, capture raw evidence, grade each criterion, log ever
 29. Record the accepted result and decision path (`agree` / `adjudicated` / `indeterminate`). For canaries, compare the Verifier's grades with the canary key and record `canary_result`.
 30. **Maturity:** add 1 on `agree`, reset to 0 otherwise. A case is promoted to `proven` at the threshold. Splits and flaky results open `<PREFIX>-IMP-NNNN`.
 31. **Cleanup:** remove the test data on the cleanup list (with human approval where required) and report anything left behind.
+32. **Report:** after the accepted results are recorded, build the run report: `tools/render_report.py <run> [--pdf]` → `REPORT/report.html` (final verdict per criterion, screenshots, every role's annotated copies, bugs, cleanup). Share that with the human owner.

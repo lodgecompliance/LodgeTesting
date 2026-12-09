@@ -3,7 +3,9 @@
 
 Starts local stub servers for the fictional app (an SPA public page + a tiny API),
 then runs capture_spa.py, api_check.py, db_readonly_check.py and redact_image.py,
-and writes mock UI screenshots with Pillow. Everything is fictional and local.
+and writes mock UI screenshots with Pillow. Then it makes the annotated copies
+(annotate_image.py: Tester in TESTER/annotated, Adjudicator in VERIFIER/annotated_adjudicator)
+and the run report (render_report.py -> REPORT/report.html). Everything is fictional and local.
 
   python examples/acme-bookings/demo/build_demo_evidence.py            # rebuild the bundled run's EVID
   python examples/acme-bookings/demo/build_demo_evidence.py --check    # build into a temp copy and validate
@@ -11,6 +13,7 @@ and writes mock UI screenshots with Pillow. Everything is fictional and local.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import shutil
 import sqlite3
@@ -27,6 +30,12 @@ ROOT = EX.parents[1]
 RUN_ID = "ACME-RUN-20261208-01-O"
 PY = sys.executable
 PORT = 8765
+# Pin every timestamp the tools write to the example run's own capture time (reproducible rebuilds).
+# SOURCE_DATE_EPOCH is only for rebuilding fictional example data; never set it in a real run.
+os.environ.setdefault("SOURCE_DATE_EPOCH", "1796723538")   # 2026-12-08T10:52:18+01:00
+os.environ.setdefault("TZ", "Europe/Paris")
+import time  # noqa: E402
+time.tzset()
 
 PUBLIC_PAGE = """<!doctype html><html><head><title>Acme Bookings</title>
 <style>body{font-family:sans-serif;margin:0;background:#f6f7fb}header{background:#1d3557;color:#fff;padding:16px 24px}
@@ -164,6 +173,32 @@ def build(run_dir: Path):
                         step=6, pass_label="Re-test fresh fixture 2026-12-08")
     finally:
         srv.shutdown()
+    annotate_and_report(run_dir)
+
+
+def annotate_and_report(run_dir: Path):
+    """Marked-up copies for people reading the result (never in EVID/), then the HTML report."""
+    evid = run_dir / "EVID"
+    for d in ("TESTER/annotated", "VERIFIER/annotated_adjudicator", "REPORT"):
+        if (run_dir / d).exists():
+            shutil.rmtree(run_dir / d)
+    shot = evid / "FUN-002_AC03_public_page_fullpage.png"
+    boxes = evid / "FUN-002_AC03_public_page_boxes.json"
+    run([ROOT / "tools/annotate_image.py", shot, "--out", run_dir / "TESTER/annotated", "--role", "tester",
+         "--criterion", "FUN-002-AC03", "--from-boxes", boxes, "--select", "forbid", "--style", "fail",
+         "--title", "FUN-002-AC03: an upsell is visible before any upgrade is bought"])
+    run([ROOT / "tools/annotate_image.py", shot, "--out", run_dir / "VERIFIER/annotated_adjudicator", "--role", "adjudicator",
+         "--criterion", "FUN-002-AC03", "--from-boxes", boxes, "--select", "all",
+         "--title", "Adjudicator: the forbidden string is rendered and visible (DOM counts agree)"])
+    run([ROOT / "tools/annotate_image.py", evid / "FUN-001_AC02_checkout_sandbox_01.png", "--out", run_dir / "TESTER/annotated",
+         "--role", "tester", "--criterion", "FUN-001-AC02", "--style", "pass",
+         "--box", "640,110,790,140:Test-mode badge = sandbox proof", "--box", "116,166,470,192:Session id starts with cs_test_",
+         "--title", "FUN-001-AC02: payment ran in sandbox mode"])
+    run([ROOT / "tools/annotate_image.py", evid / "FUN-002_AC04_human_inbox_screenshot_01.png", "--out", run_dir / "TESTER/annotated",
+         "--role", "tester", "--criterion", "FUN-002-AC04", "--style", "ind",
+         "--box", "116,232,700,258:The emailed link is not visible here, so the step can't be graded",
+         "--title", "FUN-002-AC04: indeterminate (needs_human_input)"])
+    run([ROOT / "tools/render_report.py", run_dir])
 
 
 def _label(evid: Path, name: str, label: str, step: int):
@@ -188,7 +223,7 @@ def main(argv=None) -> int:
             print(r.stdout)
             return r.returncode
     build(src)
-    print(f"evidence rebuilt in {src / 'EVID'}")
+    print(f"evidence rebuilt in {src / 'EVID'}; annotated copies and REPORT/report.html regenerated")
     return 0
 
 

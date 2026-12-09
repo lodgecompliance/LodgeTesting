@@ -1,0 +1,24 @@
+{
+  "name": "lodgetesting",
+  "displayName": "LodgeTesting",
+  "version": "0.4.0",
+  "description": "Evidence-first software testing with independent AI agents: Tester, blind Verifier and fresh Adjudicator subagents, a role guard that keeps them apart, human hooks for one-time codes and send approvals, annotated screenshots and HTML/PDF run reports.",
+  "author": { "name": "Lodge Compliance", "email": "hello@lodgecompliance.com" },
+  "homepage": "https://github.com/lodgecompliance/LodgeTesting",
+  "repository": "https://github.com/lodgecompliance/LodgeTesting",
+  "license": "Apache-2.0",
+  "keywords": ["testing", "qa", "verification", "evidence", "outcome-engineering", "agents"],
+  "skills": ["./integrations/claude/skills/"],
+  "agents": [
+    "./integrations/claude/agents/lt-tester.md",
+    "./integrations/claude/agents/lt-verifier.md",
+    "./integrations/claude/agents/lt-adjudicator.md"
+  ],
+  "hooks": "./integrations/claude/hooks/hooks.json",
+  "mcpServers": {
+    "human-hooks": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/integrations/claude/mcp/human_hooks_server.py"]
+    }
+  }
+}

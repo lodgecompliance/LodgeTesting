@@ -38,6 +38,20 @@ Evidence is what lets someone who wasn't there grade the run. If the Verifier ca
 - Note every redaction in the manifest's `redactions` field. Don't redact the thing being graded. If you must, the criterion becomes indeterminate.
 - Whether internal-only evidence may keep test-persona names and addresses is a **human ruling**. Record it in `verifier_rules`.
 
+## Annotated copies (for people, not for grading)
+
+Raw evidence stays raw. A reader still needs to see *where* a screenshot shows the problem, so graders can make marked-up **copies** with `tools/annotate_image.py`:
+
+- **Never in `EVID/`.** A mark is a conclusion. The Tester's copies go in `TESTER/annotated/`, the Verifier's in `VERIFIER/annotated/`, the Adjudicator's in `VERIFIER/annotated_adjudicator/`. Each role's copies stay behind the same walls as its grades, so a blind grader never sees another role's marks.
+- **Traceable.** Each folder has an `annotations.json` (`schemas/annotations.schema.json`) listing every copy with its original (`EVID/...`), the original's SHA-256 at the time of marking, the copy's own hash, the role, the criteria and every mark. The tool refuses to mark an image whose hash no longer matches the manifest. `validate.py` flags a copy inside `EVID/`, a copy in another role's folder, a changed copy, and a copy whose original changed after it was marked.
+- **Redact first.** Black out secrets in the original with `redact_image.py` (which refreshes the manifest), then annotate.
+- **Grades cite originals.** A copy never stands in for evidence. Every copy carries a footer naming its original and hash, and the report says so.
+- **Located for you.** `capture_spa.py` writes `<prefix>_boxes.json`: the pixel boxes on the full-page screenshot where each `--expect` and `--forbid` string was found. `annotate_image.py --from-boxes` turns those into marks, so a forbidden string is circled without measuring anything. By default a copy is cropped to the marked area plus context (`--crop none` keeps the whole image).
+
+## Run report
+
+`tools/render_report.py <run>` builds one self-contained HTML file (and a PDF with `--pdf`) in `REPORT/`: the final verdict per criterion and its source, the steps, the evidence for each criterion with image thumbnails, every role's annotated copies beside the criterion they explain, bugs, limitations, cleanup and an integrity check of the manifest hashes. `--view tester` and `--view verifier` build role-only views inside `TESTER/` and `VERIFIER/`. `REPORT/` holds the Tester's grades, so a Verifier or Adjudicator never opens it.
+
 ## Evidence from humans
 Sometimes only the human has the evidence, such as a screenshot of a mailbox the agent can't access. The Tester:
 1. copies it into `EVID/` with `source: human` in the manifest

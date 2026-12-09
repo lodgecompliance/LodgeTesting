@@ -1,0 +1,14 @@
+{
+  "name": "lodgecompliance",
+  "description": "Plugins from Lodge Compliance.",
+  "owner": { "name": "Lodge Compliance", "email": "hello@lodgecompliance.com", "url": "https://github.com/lodgecompliance" },
+  "plugins": [
+    {
+      "name": "lodgetesting",
+      "source": "./",
+      "description": "Evidence-first testing with independent Tester, Verifier and Adjudicator agents, annotated evidence and run reports.",
+      "category": "testing",
+      "tags": ["testing", "qa", "agents", "verification"]
+    }
+  ]
+}

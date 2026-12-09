@@ -1,10 +1,14 @@
 # CI: scheduled suites
 
-[`scheduled-suite.yml`](scheduled-suite.yml) is a GitHub Actions template for a **private** QA repo:
+[`scheduled-suite.yml`](scheduled-suite.yml) is a GitHub Actions template for a **private** QA repo. Each role runs on its own runner, with Claude Code agents from the LodgeTesting plugin:
 
-- **tester job:** scaffolds an `-S` run, executes **proven** cases plus canaries, validates the evidence, and uploads `EVID/` and `TESTER/` as **separate** artifacts.
-- **verifier job:** a separate runner that downloads **only** `EVID/` plus the case files, so blindness is enforced by what's on disk.
-- **compare-and-alert job:** `oe_loop.py decide`, adjudication for splits, registers, `tools/export_junit.py` for a JUnit report, and `tools/alert.py` for P1 or guardrail events only.
+- **tester:** picks proven, human-free cases plus canaries ([`scripts/proven_cases.py`](scripts/proven_cases.py)), scaffolds an `-S` run, runs the `lt-tester` agent ([`scripts/run_with_claude.py`](scripts/run_with_claude.py)), validates the evidence, and uploads `EVID/` and `TESTER/` (with `TESTER/annotated/`) as **separate** artifacts.
+- **verifier:** a separate runner that downloads **only** `EVID/` plus the case files and runs the `lt-verifier` agent on a different model (`VERIFIER_MODEL`), so blindness is enforced by what's on disk.
+- **compare:** `oe_loop.py decide`, and the list of criteria that split.
+- **adjudicator** (only when something split): another fresh runner with only `EVID/` and the cases, running `lt-adjudicator` on the split criteria.
+- **report:** merges everything, refreshes `CURRENT VERDICTS`, writes `junit.xml`, builds `REPORT/report.html` and `.pdf` (final verdicts, screenshots, every role's annotated copies), validates, uploads, and alerts on P1 or guardrail events only.
+
+`run_with_claude.py` starts `claude -p` with `--plugin-dir`, `--agent lodgetesting:lt-<role>` and `LODGETESTING_ROLE=<role>`, and refuses to start a Verifier or Adjudicator where `TESTER/` is on disk. `--dry-run` prints the command. It needs the Claude Code CLI and `ANTHROPIC_API_KEY` (a separate `VERIFIER_API_KEY` secret is used for the Verifier when set).
 
 ## JUnit report
 
@@ -18,7 +22,7 @@ Rules for unattended runs:
 - `concurrency` ensures only one browser-driving run happens at a time.
 - Evidence artifacts can contain production UI. Keep the repo private and the retention short.
 
-The scripts in `scripts/` (`proven_cases.py`, `run_suite.py`, `verify.py`, `alert_if_critical.py`) are yours to write for your app. They're thin wrappers around `tools/` and `integrations/plain-python/oe_loop.py`.
+`scripts/proven_cases.py` and `scripts/run_with_claude.py` ship here. `scripts/alert_if_critical.py` (a thin wrapper around `tools/alert.py`) is yours to write. Not using Claude? Replace the `run_with_claude.py` steps with your own agent calls (see `integrations/plain-python/oe_loop.py`); the job layout stays the same.
 
 Other CI systems (GitLab, Jenkins, Buildkite) follow the same three-stage pattern with artifact passing.
 
